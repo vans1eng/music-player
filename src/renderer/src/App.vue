@@ -70,17 +70,30 @@ function extractAllParts(text) {
 
 async function readLyrics(lyricUrl, type) {
   try {
-    // 如果是相对路径，转换为完整 URL
-    const fullUrl = lyricUrl.startsWith('http') ? lyricUrl : new URL(`./assets/${lyricUrl}`, import.meta.url).href
+    if (!lyricUrl) {
+      console.error('lyricUrl is undefined')
+      return []
+    }
+
+    // 构建完整 URL
+    let fullUrl
+    if (lyricUrl.startsWith('http')) {
+      fullUrl = lyricUrl
+    } else {
+      // 使用相对于应用根目录的路径
+      fullUrl = new URL(`./src/renderer/src/assets/${lyricUrl}`, location.origin).href
+    }
+    console.log('Fetching lyric:', fullUrl)
+
     const response = await fetch(fullUrl)
     if (!response.ok) {
-      console.error('读取歌词失败:', response.status, response.statusText)
+      console.error('读取歌词失败:', response.status, response.statusText, fullUrl)
       return []
     }
 
     const content = await response.text()
     if (!content) {
-      console.error('歌词内容为空')
+      console.error('歌词内容为空:', fullUrl)
       return []
     }
 
