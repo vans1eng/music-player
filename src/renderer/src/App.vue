@@ -30,7 +30,6 @@ onBeforeMount(async () => {
 
   // 为每首歌加载歌词
   for (const song of songs) {
-    console.log('Loading lyric for:', song.name, 'lyricUrl:', song.lyricUrl)
     song.lyrics = await readLyrics(song.lyricUrl, song.lyricType)
   }
 
@@ -82,7 +81,7 @@ async function readLyrics(lyricUrl, type) {
       fullUrl = lyricUrl
     } else {
       // 从项目根目录构建路径
-      fullUrl = new URL(`./src/renderer/src/assets/${lyricUrl}.lrc`, location.origin).href
+      fullUrl = new URL(`./src/renderer/src/assets/${lyricUrl}`, location.origin).href
     }
     console.log('Fetching lyric:', fullUrl)
 
@@ -101,17 +100,19 @@ async function readLyrics(lyricUrl, type) {
     const lyricList = []
     if (!type) {
       content.split('\n').forEach(function (v, i) {
-        if (v === '' || !v.includes('[') || !v.includes(']')) {
+        if (v === '' || !v.includes('[')) {
           return
         }
-        const match = v.match(/\[(\d+):(\d+\.?\d*)\](.*)/)
-        if (!match) {
-          console.warn('无法解析歌词行:', v)
-          return
-        }
-        var min = Number(match[1])
-        var sec = min * 60 + Number(match[2])
-        var lyric = match[3] || ''
+        var parts = v.split('[')
+        if (parts.length < 2) return
+        var timePart = parts[1].split(']')
+        if (timePart.length < 2) return
+        var time = timePart[0]
+        var lyric = timePart[1]
+        var timeSplit = time.split(':')
+        if (timeSplit.length < 2) return
+        var min = Number(timeSplit[0])
+        var sec = min * 60 + Number(timeSplit[1])
         var newLyric = {
           time: sec,
           lyric: lyric
@@ -128,6 +129,7 @@ async function readLyrics(lyricUrl, type) {
         lyricList.push(parts)
       })
     }
+    console.log(lyricList)
     return lyricList
   } catch (err) {
     console.error('读取歌词失败:', err)
