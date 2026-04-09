@@ -70,14 +70,22 @@ export const usePlayerStore = defineStore('player', {
         (s) => s.id === this.playList[this.playIndex]
       )
 
+      console.log('playSong called, nowPlaySong:', this.nowPlaySong)
+
       if (this.nowPlaySong) {
         // 处理相对路径为完整 URL
+        console.log('Original songUrl:', this.nowPlaySong.songUrl)
+        console.log('Original coverUrl:', this.nowPlaySong.coverUrl)
+
         const songUrl = this.nowPlaySong.songUrl.startsWith('http')
           ? this.nowPlaySong.songUrl
           : new URL(`./src/renderer/src/assets/${this.nowPlaySong.songUrl}`, location.origin).href
         const coverUrl = this.nowPlaySong.coverUrl.startsWith('http')
           ? this.nowPlaySong.coverUrl
           : new URL(`./src/renderer/src/assets/${this.nowPlaySong.coverUrl}`, location.origin).href
+
+        console.log('Resolved songUrl:', songUrl)
+        console.log('Resolved coverUrl:', coverUrl)
 
         this.nowPlaySong.songUrl = songUrl
         this.nowPlaySong.coverUrl = coverUrl
