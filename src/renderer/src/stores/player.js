@@ -95,6 +95,23 @@ export const usePlayerStore = defineStore('player', {
         this.nowPlaySong.songUrl = songUrl
         this.nowPlaySong.coverUrl = coverUrl
 
+        // 移除旧的事件监听器
+        if (this._timeupdateHandler) {
+          this.audio.removeEventListener('timeupdate', this._timeupdateHandler)
+        }
+        if (this._endedHandler) {
+          this.audio.removeEventListener('ended', this._endedHandler)
+        }
+
+        // 创建新的事件处理函数
+        this._timeupdateHandler = () => {
+          this.currentTime = this.audio.currentTime
+        }
+        this._endedHandler = () => {
+          console.log('Song ended, playing next...')
+          this.nextSong()
+        }
+
         this.audio.src = songUrl
         this.lyricIndex = 0
         this.lyricOffset = this.nowPlaySong.offset
@@ -105,9 +122,9 @@ export const usePlayerStore = defineStore('player', {
         const initialLyric = this.nowPlaySong.lyrics?.[0]?.text || ''
         syncLyricToDesktop(initialLyric)
 
-        this.audio.addEventListener('timeupdate', () => {
-          this.currentTime = this.audio.currentTime
-        })
+        // 添加事件监听器
+        this.audio.addEventListener('timeupdate', this._timeupdateHandler)
+        this.audio.addEventListener('ended', this._endedHandler)
       }
     },
     // 更新歌词索引并同步到桌面歌词

@@ -15,7 +15,13 @@
     @click="jumpToLyric(props.index)"
   >
     <div>{{ playerStoreInstance.nowPlaySong.lyrics[props.index].lyric }}</div>
-    <div v-if="playerStoreInstance.nowPlaySong.isBilingual" class="lyric-words-translation">
+    <div
+      v-if="
+        playerStoreInstance.nowPlaySong.isBilingual &&
+        playerStoreInstance.nowPlaySong.lyrics[props.index].translation != ''
+      "
+      class="lyric-words-translation"
+    >
       {{ playerStoreInstance.nowPlaySong.lyrics[props.index].translation }}
     </div>
   </div>
