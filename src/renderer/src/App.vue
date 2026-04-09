@@ -101,13 +101,17 @@ async function readLyrics(lyricUrl, type) {
     const lyricList = []
     if (!type) {
       content.split('\n').forEach(function (v, i) {
-        if (v === '') {
+        if (v === '' || !v.includes('[') || !v.includes(']')) {
           return
         }
-        var time = v.split('[')[1].split(']')[0]
-        var min = Number(time.split(':')[0])
-        var sec = min * 60 + Number(time.split(':')[1])
-        var lyric = v.split(']')[1]
+        const match = v.match(/\[(\d+):(\d+\.?\d*)\](.*)/)
+        if (!match) {
+          console.warn('无法解析歌词行:', v)
+          return
+        }
+        var min = Number(match[1])
+        var sec = min * 60 + Number(match[2])
+        var lyric = match[3] || ''
         var newLyric = {
           time: sec,
           lyric: lyric
