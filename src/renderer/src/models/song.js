@@ -13,6 +13,7 @@ export default class Song {
    * @param {Array} options.lyrics - 歌词
    * @param {Number} options.offset - offset
    * @param {Boolean} options.lyricType - 歌词类型（true=逐字，false=逐行）
+   * @param {Boolean} options.isBilingual - 是否是双语歌词
    */
   constructor(options = {}) {
     this.id = options.id || 0
@@ -25,5 +26,7 @@ export default class Song {
     this.songUrl = options.songUrl || ''
     this.lyrics = options.lyrics || []
     this.offset = options.offset || 0
+    this.lyricType = options.lyricType || false
+    this.isBilingual = options.isBilingual || false
   }
 }

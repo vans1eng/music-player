@@ -5,11 +5,19 @@
     :style="{
       transform: `translateY(${nowPos}px)`,
       fontSize: props.index - playerStoreInstance.lyricIndex === 0 ? '2rem' : '1.8rem',
-      opacity: props.index - playerStoreInstance.lyricIndex < 0 ? 0 : 0.1
+      opacity:
+        props.index - playerStoreInstance.lyricIndex < 0
+          ? 0
+          : props.index - playerStoreInstance.lyricIndex === 0
+            ? 0.6
+            : 0.1
     }"
     @click="jumpToLyric(props.index)"
   >
-    {{ playerStoreInstance.nowPlaySong.lyrics[props.index].lyric }}
+    <div>{{ playerStoreInstance.nowPlaySong.lyrics[props.index].lyric }}</div>
+    <div v-if="playerStoreInstance.nowPlaySong.isBilingual" class="lyric-words-transition">
+      {{ playerStoreInstance.nowPlaySong.lyrics[props.index].transition }}
+    </div>
   </div>
   <div
     v-else
@@ -55,8 +63,13 @@ const props = defineProps({
 })
 
 const nowPos = computed(() => {
-  if (props.index === 0) console.log((props.index - playerStoreInstance.lyricIndex) * 80)
-  return (props.index - playerStoreInstance.lyricIndex) * 80
+  let ret = 0
+  if (playerStoreInstance.nowPlaySong.isBilingual) {
+    ret = (props.index - playerStoreInstance.lyricIndex) * 100
+  } else {
+    ret = (props.index - playerStoreInstance.lyricIndex) * 80
+  }
+  return ret
 })
 
 const lyricArray = computed(() => {
@@ -107,6 +120,10 @@ function jumpToLyric(index) {
   background-clip: text;
   -webkit-background-clip: text;
   display: flex;
-  align-items: center;
+  flex-direction: column;
+}
+
+.lyric-words-transition {
+  font-size: 1.5rem;
 }
 </style>
