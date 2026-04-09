@@ -73,16 +73,21 @@ export const usePlayerStore = defineStore('player', {
       console.log('playSong called, nowPlaySong:', this.nowPlaySong)
 
       if (this.nowPlaySong) {
-        // 处理相对路径为完整 URL
+        // 处理相对路径为完整 URL，对路径中的特殊字符进行编码
         console.log('Original songUrl:', this.nowPlaySong.songUrl)
         console.log('Original coverUrl:', this.nowPlaySong.coverUrl)
 
+        const encodePath = (path) => {
+          // 将路径按 / 分割，对每一部分进行编码，再重新组合
+          return path.split('/').map(part => encodeURIComponent(part)).join('/')
+        }
+
         const songUrl = this.nowPlaySong.songUrl.startsWith('http')
           ? this.nowPlaySong.songUrl
-          : new URL(`./src/renderer/src/assets/${this.nowPlaySong.songUrl}`, location.origin).href
+          : `${location.origin}/src/renderer/src/assets/${encodePath(this.nowPlaySong.songUrl)}`
         const coverUrl = this.nowPlaySong.coverUrl.startsWith('http')
           ? this.nowPlaySong.coverUrl
-          : new URL(`./src/renderer/src/assets/${this.nowPlaySong.coverUrl}`, location.origin).href
+          : `${location.origin}/src/renderer/src/assets/${encodePath(this.nowPlaySong.coverUrl)}`
 
         console.log('Resolved songUrl:', songUrl)
         console.log('Resolved coverUrl:', coverUrl)

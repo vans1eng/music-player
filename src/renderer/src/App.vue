@@ -75,13 +75,14 @@ async function readLyrics(lyricUrl, type) {
       return []
     }
 
-    // 构建完整 URL
+    // 构建完整 URL，对特殊字符进行编码
     let fullUrl
     if (lyricUrl.startsWith('http')) {
       fullUrl = lyricUrl
     } else {
-      // 从项目根目录构建路径
-      fullUrl = new URL(`./src/renderer/src/assets/${lyricUrl}`, location.origin).href
+      // 对路径中的每一部分进行编码
+      const encodedPath = lyricUrl.split('/').map(part => encodeURIComponent(part)).join('/')
+      fullUrl = `${location.origin}/src/renderer/src/assets/${encodedPath}`
     }
     console.log('Fetching lyric:', fullUrl)
 
