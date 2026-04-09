@@ -74,10 +74,10 @@ export const usePlayerStore = defineStore('player', {
         // 处理相对路径为完整 URL
         const songUrl = this.nowPlaySong.songUrl.startsWith('http')
           ? this.nowPlaySong.songUrl
-          : new URL(`./assets/${this.nowPlaySong.songUrl}`, import.meta.url).href
+          : new URL(`./src/renderer/src/assets/${this.nowPlaySong.songUrl}`, location.origin).href
         const coverUrl = this.nowPlaySong.coverUrl.startsWith('http')
           ? this.nowPlaySong.coverUrl
-          : new URL(`./assets/${this.nowPlaySong.coverUrl}`, import.meta.url).href
+          : new URL(`./src/renderer/src/assets/${this.nowPlaySong.coverUrl}`, location.origin).href
 
         this.nowPlaySong.songUrl = songUrl
         this.nowPlaySong.coverUrl = coverUrl

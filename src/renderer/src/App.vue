@@ -80,7 +80,7 @@ async function readLyrics(lyricUrl, type) {
     if (lyricUrl.startsWith('http')) {
       fullUrl = lyricUrl
     } else {
-      // 使用相对于应用根目录的路径
+      // 从项目根目录构建路径
       fullUrl = new URL(`./src/renderer/src/assets/${lyricUrl}`, location.origin).href
     }
     console.log('Fetching lyric:', fullUrl)
