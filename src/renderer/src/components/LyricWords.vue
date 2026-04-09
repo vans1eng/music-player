@@ -15,8 +15,8 @@
     @click="jumpToLyric(props.index)"
   >
     <div>{{ playerStoreInstance.nowPlaySong.lyrics[props.index].lyric }}</div>
-    <div v-if="playerStoreInstance.nowPlaySong.isBilingual" class="lyric-words-transition">
-      {{ playerStoreInstance.nowPlaySong.lyrics[props.index].transition }}
+    <div v-if="playerStoreInstance.nowPlaySong.isBilingual" class="lyric-words-translation">
+      {{ playerStoreInstance.nowPlaySong.lyrics[props.index].translation }}
     </div>
   </div>
   <div
@@ -123,7 +123,7 @@ function jumpToLyric(index) {
   flex-direction: column;
 }
 
-.lyric-words-transition {
+.lyric-words-translation {
   font-size: 1.5rem;
 }
 </style>

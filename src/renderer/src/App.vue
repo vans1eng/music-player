@@ -165,7 +165,7 @@ async function readLyrics(lyricUrl, type, isBilingual = false) {
         if (i + 1 < lines.length) {
           const translation = parseLyricLine(lines[i + 1])
           if (translation) {
-            result.transition = translation.lyric
+            result.translation = translation.lyric
           }
         }
 
