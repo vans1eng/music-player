@@ -30,6 +30,7 @@ onBeforeMount(async () => {
 
   // 为每首歌加载歌词
   for (const song of songs) {
+    console.log('Loading lyric for:', song.name, 'lyricUrl:', song.lyricUrl)
     song.lyrics = await readLyrics(song.lyricUrl, song.lyricType)
   }
 
@@ -81,7 +82,7 @@ async function readLyrics(lyricUrl, type) {
       fullUrl = lyricUrl
     } else {
       // 从项目根目录构建路径
-      fullUrl = new URL(`./src/renderer/src/assets/${lyricUrl}`, location.origin).href
+      fullUrl = new URL(`./src/renderer/src/assets/${lyricUrl}.lrc`, location.origin).href
     }
     console.log('Fetching lyric:', fullUrl)
 
