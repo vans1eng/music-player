@@ -9,7 +9,7 @@
 </template>
 
 <script setup>
-import { onBeforeMount, onMounted } from 'vue'
+import { onBeforeMount } from 'vue'
 import PlayDetailPage from './pages/PlayDetail/PlayDetailPage.vue'
 import { usePlayerStore } from './stores/player'
 import { useGlobalStore } from './stores/global'
@@ -24,24 +24,64 @@ const globalStoreInstance = useGlobalStore()
 onBeforeMount(async () => {
   playerStoreInstance.lyricIndex = 0
 
-  // 从主进程加载歌曲列表（自动分配 id）
-  const songs = await globalStoreInstance.loadSongs()
-  console.log('Loaded songs from main:', songs)
+  // 使用 import.meta.glob 读取歌曲文件（自动分配 id）
+  const songs = await loadSongsWithAutoId()
+  console.log('Loaded songs:', songs)
 
-  // 为每首歌加载歌词
-  for (const song of songs) {
-    song.lyrics = await readLyrics(song.lyricUrl, song.lyricType)
-  }
-
-  // 更新歌曲列表（包含歌词）
+  // 更新歌曲列表
   globalStoreInstance.setSongs(songs)
 
-  // 生成播放列表
-  playerStoreInstance.generatePlayListFromSongs()
+  // 生成播放列表和歌单
+  const allSongIds = songs.map(song => song.id)
+  globalStoreInstance.songLists = [{
+    name: '全部歌曲',
+    songList: allSongIds
+  }]
+  playerStoreInstance.playList = allSongIds
 
   // 初始化播放器
   playerStoreInstance.init()
 })
+
+// 加载歌曲并自动分配 id
+async function loadSongsWithAutoId() {
+  const songs = []
+  let id = 0
+
+  // 使用 Vite 的 import.meta.glob 读取所有 detail.json
+  const detailModules = import.meta.glob('./assets/musics/*/detail.json', { eager: true })
+
+  for (const path in detailModules) {
+    const detail = detailModules[path]
+    const folderName = path.match(/musics\/([^\/]+)\/detail\.json/)[1]
+
+    // 构建文件路径
+    const basePath = `./assets/musics/${folderName}`
+
+    const song = new Song()
+    song.id = id++  // 自动分配递增 id
+    song.name = detail.default.name || folderName
+    song.artist = detail.default.artist || 'Unknown'
+    song.album = detail.default.album || ''
+    song.offset = detail.default.offset || 0
+    song.duration = detail.default.duration || 0
+    song.lyricType = detail.default.lyricType || false
+    song.isBilingual = detail.default.isBilingual || false  // 是否为双语歌词
+
+    // 使用 new URL 构建完整路径（Vite 方式）
+    song.coverUrl = new URL(`${basePath}/cover.${detail.default.coverForm || 'jpg'}`, import.meta.url).href
+    song.songUrl = new URL(`${basePath}/song.mp3`, import.meta.url).href
+
+    // 加载歌词
+    const lyricUrl = new URL(`${basePath}/lyric.lrc`, import.meta.url).href
+    song.lyrics = await readLyrics(lyricUrl, song.lyricType, song.isBilingual)
+
+    songs.push(song)
+    console.log(`Loaded song: ${song.name} (id: ${song.id})`)
+  }
+
+  return songs
+}
 
 function handleClick() {
   if (globalStoreInstance.playListBoxShow) {
@@ -68,69 +108,89 @@ function extractAllParts(text) {
   return parts
 }
 
-async function readLyrics(lyricUrl, type) {
+// 解析单行歌词，返回 {time, lyric}
+function parseLyricLine(line) {
+  if (!line || !line.includes('[')) return null
+
+  var parts = line.split('[')
+  if (parts.length < 2) return null
+  var timePart = parts[1].split(']')
+  if (timePart.length < 2) return null
+  var time = timePart[0]
+  var lyric = timePart[1]
+  var timeSplit = time.split(':')
+  if (timeSplit.length < 2) return null
+  var min = Number(timeSplit[0])
+  var sec = min * 60 + Number(timeSplit[1])
+
+  return { time: sec, lyric: lyric }
+}
+
+async function readLyrics(lyricUrl, type, isBilingual = false) {
   try {
     if (!lyricUrl) {
       console.error('lyricUrl is undefined')
       return []
     }
 
-    // 构建完整 URL，对特殊字符进行编码
-    let fullUrl
-    if (lyricUrl.startsWith('http')) {
-      fullUrl = lyricUrl
-    } else {
-      // 对路径中的每一部分进行编码
-      const encodedPath = lyricUrl.split('/').map(part => encodeURIComponent(part)).join('/')
-      fullUrl = `${location.origin}/src/renderer/src/assets/${encodedPath}`
-    }
-    console.log('Fetching lyric:', fullUrl)
+    console.log('Fetching lyric:', lyricUrl, 'isBilingual:', isBilingual)
 
-    const response = await fetch(fullUrl)
+    const response = await fetch(lyricUrl)
     if (!response.ok) {
-      console.error('读取歌词失败:', response.status, response.statusText, fullUrl)
+      console.error('读取歌词失败:', response.status, response.statusText, lyricUrl)
       return []
     }
 
     const content = await response.text()
     if (!content) {
-      console.error('歌词内容为空:', fullUrl)
+      console.error('歌词内容为空:', lyricUrl)
       return []
     }
 
     const lyricList = []
-    if (!type) {
+
+    if (isBilingual) {
+      // 双语歌词：一行原文，一行翻译
+      const lines = content.split('\n').filter(v => v && v.includes('['))
+      for (let i = 0; i < lines.length; i += 2) {
+        const original = parseLyricLine(lines[i])
+        if (!original) continue
+
+        const result = {
+          time: original.time,
+          lyric: original.lyric
+        }
+
+        // 检查下一行是否是翻译（时间戳接近）
+        if (i + 1 < lines.length) {
+          const translation = parseLyricLine(lines[i + 1])
+          if (translation) {
+            result.transition = translation.lyric
+          }
+        }
+
+        lyricList.push(result)
+      }
+    } else if (!type) {
+      // 普通歌词
       content.split('\n').forEach(function (v, i) {
-        if (v === '' || !v.includes('[')) {
-          return
+        const parsed = parseLyricLine(v)
+        if (parsed) {
+          lyricList.push(parsed)
         }
-        var parts = v.split('[')
-        if (parts.length < 2) return
-        var timePart = parts[1].split(']')
-        if (timePart.length < 2) return
-        var time = timePart[0]
-        var lyric = timePart[1]
-        var timeSplit = time.split(':')
-        if (timeSplit.length < 2) return
-        var min = Number(timeSplit[0])
-        var sec = min * 60 + Number(timeSplit[1])
-        var newLyric = {
-          time: sec,
-          lyric: lyric
-        }
-        lyricList.push(newLyric)
       })
     } else {
+      // 逐字歌词
       content.split('\n').forEach(function (v, i) {
         if (v === '') {
           return
         }
         const parts = extractAllParts(v)
-        console.log(parts)
         lyricList.push(parts)
       })
     }
-    console.log(lyricList)
+
+    console.log('Parsed lyrics:', lyricList.slice(0, 5), '...')
     return lyricList
   } catch (err) {
     console.error('读取歌词失败:', err)
