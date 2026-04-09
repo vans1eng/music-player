@@ -123,21 +123,29 @@ import { useGlobalStore } from '../../stores/global'
 const globalStoreInstance = useGlobalStore()
 
 const nowSongList = computed(() => {
-  return globalStoreInstance.songLists[globalStoreInstance.nowSongListIndex].songList
+  if (globalStoreInstance.songLists.length > 0) {
+    const songList = globalStoreInstance.songLists[globalStoreInstance.nowSongListIndex]
+    return songList ? songList.songList : []
+  }
+  return []
 })
 
 const songListCoverImg = computed(() => {
-  if (globalStoreInstance.songs.length > 0) {
-    return globalStoreInstance.songs.find(
-      (s) =>
-        s.id === globalStoreInstance.songLists[globalStoreInstance.nowSongListIndex].songList[0]
-    ).coverUrl
-  } else {
-    return ''
+  if (globalStoreInstance.songs.length > 0 && globalStoreInstance.songLists.length > 0) {
+    const songList = globalStoreInstance.songLists[globalStoreInstance.nowSongListIndex]
+    if (songList && songList.songList && songList.songList.length > 0) {
+      const song = globalStoreInstance.songs.find((s) => s.id === songList.songList[0])
+      return song ? song.coverUrl : ''
+    }
   }
+  return ''
 })
 const songListName = computed(() => {
-  return globalStoreInstance.songLists[globalStoreInstance.nowSongListIndex].name || ''
+  if (globalStoreInstance.songLists.length > 0) {
+    const songList = globalStoreInstance.songLists[globalStoreInstance.nowSongListIndex]
+    return songList ? songList.name : ''
+  }
+  return ''
 })
 
 const songListDuration = computed(() => {
