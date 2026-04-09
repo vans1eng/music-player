@@ -128,38 +128,35 @@
             <div class="song-scrollBar-filled" :style="{ width: songProcessPercent }"></div>
           </div>
           <span class="song-time">{{ formatTime(playerStoreInstance.audio.duration || 0) }}</span>
+          <span
+            class="desktop-lyric-icon"
+            :class="{ active: globalStoreInstance.desktopLyricShow }"
+            @click="globalStoreInstance.toggleDesktopLyric()"
+            title="桌面歌词"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              xmlns:xlink="http://www.w3.org/1999/xlink"
+              viewBox="0 0 24 24"
+              width="24.000000"
+              height="24.000000"
+              fill="none"
+              customFrame="#000000"
+            >
+              <g id="组合 1">
+                <rect id="矩形 1" width="24.000000" height="24.000000" x="0.000000" y="0.000000" />
+                <path
+                  id=""
+                  d="M8.74365 12.6167Q8.74365 10.7622 10.5981 10.7622L14.105 10.7622Q15.9595 10.7622 15.9595 12.6167L15.9595 15.5522Q15.9595 17.4067 14.105 17.4067L10.5981 17.4067Q8.74365 17.4067 8.74365 15.5522L8.74365 12.6167ZM13.8721 12.7793L10.8311 12.7793L10.8311 15.3896L13.8721 15.3896L13.8721 12.7793ZM4.98193 8.76709Q6.94189 8.76709 6.94189 10.7271L6.94189 17.5298L7.44727 17.5298Q8.52393 17.5298 8.52393 18.6108L8.52393 18.6855Q8.52393 19.7622 7.44727 19.7622L6.76172 19.7622Q4.80176 19.7622 4.80176 17.8022L4.80176 10.9995L4.604 10.9995Q3.52295 10.9995 3.52295 9.91846L3.52295 9.84814Q3.52295 8.76709 4.604 8.76709L4.98193 8.76709ZM5.35986 3.58154Q6.31348 3.11572 6.76172 4.05176L7.71533 5.95898Q8.18555 6.9126 7.24951 7.36084L7.1748 7.396Q6.22119 7.86621 5.77295 6.93018L4.81934 5.02295Q4.34912 4.06934 5.28516 3.6167L5.35986 3.58154ZM17.9766 3.90674Q18.895 3.90674 19.3784 4.38574Q19.8662 4.86035 19.8662 5.79639L19.8662 17.9297Q19.8662 18.8481 19.3872 19.3315Q18.9126 19.8193 17.9766 19.8193L16.8428 19.8193Q15.832 19.8193 15.832 18.8086L15.832 18.7559Q15.832 17.7495 16.8428 17.7495L17.7437 17.7495L17.7437 5.97656L9.94775 5.97656Q8.94141 5.97656 8.94141 4.96582L8.94141 4.91309Q8.94141 3.90674 9.94775 3.90674L17.9766 3.90674ZM15.3838 7.45312Q16.355 7.45312 16.355 8.42432L16.355 8.49463Q16.355 9.46582 15.3838 9.46582L9.30176 9.46582Q8.32617 9.46582 8.32617 8.49463L8.32617 8.42432Q8.32617 7.45312 9.30176 7.45312L15.3838 7.45312Z"
+                  fill="currentColor"
+                  fill-rule="nonzero"
+                />
+              </g>
+            </svg>
+          </span>
         </span>
       </span>
       <span class="bottom-right-box">
-        <!-- 桌面歌词切换按钮 -->
-        <span
-          class="desktop-lyric-icon"
-          :class="{ active: globalStoreInstance.desktopLyricShow }"
-          @click="globalStoreInstance.toggleDesktopLyric()"
-          title="桌面歌词"
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <rect x="2" y="4" width="20" height="16" rx="2" />
-            <path d="M6 8h.01" />
-            <path d="M10 8h.01" />
-            <path d="M14 8h.01" />
-            <path d="M18 8h.01" />
-            <path d="M8 12h.01" />
-            <path d="M12 12h.01" />
-            <path d="M16 12h.01" />
-            <path d="M7 16h10" />
-          </svg>
-        </span>
         <span class="volume-icon">
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -679,22 +676,14 @@ onUnmounted(() => {
   align-items: center;
   justify-content: center;
   color: #fff;
-  margin-right: 10px;
+  margin-left: 20px;
   transition: 0.2s;
-  opacity: 0.6;
 }
 
 .desktop-lyric-icon:hover {
   cursor: pointer;
-  opacity: 1;
 }
-
-.desktop-lyric-icon:active {
-  scale: 0.8;
-}
-
 .desktop-lyric-icon.active {
-  opacity: 1;
   color: #4ade80;
 }
 </style>

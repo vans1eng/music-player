@@ -55,10 +55,10 @@ function createLyricWindow() {
   const windowHeight = 80
 
   lyricWindow = new BrowserWindow({
-    width: windowWidth,
+    width: screenWidth,
     height: windowHeight,
-    x: Math.round((screenWidth - windowWidth) / 2),
-    y: Math.round((screenHeight - windowHeight) / 2),
+    x: 0,
+    y: 0,
     show: false,
     frame: false,
     transparent: true,
@@ -74,6 +74,8 @@ function createLyricWindow() {
 
   lyricWindow.on('ready-to-show', () => {
     lyricWindow.show()
+    // 设置点击穿透：true 表示忽略鼠标事件，{ forward: true } 会转发事件到后面的窗口
+    lyricWindow.setIgnoreMouseEvents(true, { forward: true })
   })
 
   lyricWindow.on('closed', () => {
@@ -93,8 +95,7 @@ function createLyricWindow() {
 // 关闭桌面歌词窗口
 function closeLyricWindow() {
   if (lyricWindow && !lyricWindow.isDestroyed()) {
-    lyricWindow.close()
-    lyricWindow = null
+    lyricWindow.hide()
   }
 }
 
@@ -132,6 +133,13 @@ app.whenReady().then(() => {
   ipcMain.on('sync-lyric', (_, data) => {
     if (lyricWindow && !lyricWindow.isDestroyed()) {
       lyricWindow.webContents.send('lyric-updated', data)
+    }
+  })
+
+  // 桌面歌词窗口请求当前歌词，转发给主窗口
+  ipcMain.on('request-current-lyric', () => {
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send('request-current-lyric')
     }
   })
 

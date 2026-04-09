@@ -35,17 +35,39 @@
 </template>
 
 <script setup>
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, onUnmounted } from 'vue'
 import { usePlayerStore } from '../../stores/player'
 import { useGlobalStore } from '../../stores/global'
 import LyricWords from '../../components/LyricWords.vue'
 const playerStoreInstance = usePlayerStore()
 const globalStoreInstance = useGlobalStore()
 
+let removeLyricRequestListener = null
+
 onMounted(() => {
   setInterval(() => {
     updateLyricWords()
   }, 50)
+
+  // 监听桌面歌词窗口的歌词请求
+  if (window.api?.onLyricRequest) {
+    removeLyricRequestListener = window.api.onLyricRequest(() => {
+      // 发送当前歌词
+      console.log(playerStoreInstance.nowPlaySong)
+      const currentLyric =
+        playerStoreInstance.nowPlaySong.lyrics[playerStoreInstance.lyricIndex].lyric || ''
+      if (window.api?.syncLyric) {
+        window.api.syncLyric({ text: currentLyric })
+        console.log('Sent current lyric on request:', currentLyric)
+      }
+    })
+  }
+})
+
+onUnmounted(() => {
+  if (removeLyricRequestListener && typeof removeLyricRequestListener === 'function') {
+    removeLyricRequestListener()
+  }
 })
 
 const lyrics = computed(() => {
@@ -89,8 +111,10 @@ function updateLyricWords() {
       }
     }
   }
-  playerStoreInstance.lyricIndex = lyricIndexCounter
-  console.log(playerStoreInstance.lyricIndex)
+  // 只有当歌词索引变化时才更新（避免不必要的 IPC 调用）
+  if (lyricIndexCounter !== playerStoreInstance.lyricIndex) {
+    playerStoreInstance.updateLyricIndex(lyricIndexCounter)
+  }
 }
 
 function hidePlayDetailPage() {

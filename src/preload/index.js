@@ -7,9 +7,20 @@ const api = {
   toggleLyricWindow: (show) => ipcRenderer.invoke('toggle-lyric-window', show),
   // 同步歌词数据
   syncLyric: (data) => ipcRenderer.send('sync-lyric', data),
-  // 监听歌词更新
+  // 监听歌词更新，返回清理函数
   onLyricUpdate: (callback) => {
-    ipcRenderer.on('lyric-updated', (_, data) => callback(data))
+    const handler = (_, data) => callback(data)
+    ipcRenderer.on('lyric-updated', handler)
+    // 返回清理函数
+    return () => ipcRenderer.removeListener('lyric-updated', handler)
+  },
+  // 请求当前歌词（桌面歌词窗口打开时调用）
+  requestCurrentLyric: () => ipcRenderer.send('request-current-lyric'),
+  // 监听歌词请求（主窗口使用）
+  onLyricRequest: (callback) => {
+    const handler = () => callback()
+    ipcRenderer.on('request-current-lyric', handler)
+    return () => ipcRenderer.removeListener('request-current-lyric', handler)
   }
 }
 

@@ -1,100 +1,91 @@
 <template>
-  <div class="desktop-lyric" :class="{ 'no-lyric': !currentLyric }">
-    <div class="lyric-text" :key="currentLyric">
+  <div class="desktop-lyric-box">
+    <div class="lyric-bg" :style="{ width: (lyricBgWidth + 80).toString() + 'px' }"></div>
+    <span
+      class="lyric-text"
+      :style="{ scale: lyricChange ? 0 : 1 }"
+      :key="currentLyric"
+      ref="lyricText"
+    >
       {{ currentLyric || '暂无歌词' }}
-    </div>
+    </span>
   </div>
 </template>
 
 <script setup>
-import { computed, onMounted, onUnmounted, ref } from 'vue'
-import { usePlayerStore } from '../stores/player.js'
+import { ref, onMounted, onUnmounted } from 'vue'
 
-const playerStore = usePlayerStore()
-
-// 当前显示的歌词
-const currentLyric = computed(() => {
-  if (!playerStore.nowPlaySong?.lyrics) return ''
-  const lyrics = playerStore.nowPlaySong.lyrics
-  const index = playerStore.lyricIndex
-  if (index >= 0 && index < lyrics.length) {
-    return lyrics[index]?.text || ''
-  }
-  return ''
-})
+// 当前显示的歌词（本地状态，通过 IPC 接收）
+const currentLyric = ref('')
+const lyricText = ref(null)
 
 // 监听 IPC 消息（用于主窗口同步歌词到桌面歌词窗口）
+let removeLyricListener = null
+
+const lyricBgWidth = ref(0)
+
 onMounted(() => {
-  if (window.electron) {
-    window.electron.onLyricUpdate = (data) => {
-      // 桌面歌词窗口通过 Pinia 共享状态，这里可以处理额外的同步逻辑
-      console.log('Lyric window received update:', data)
-    }
+  // 监听歌词更新
+  if (window.api?.onLyricUpdate) {
+    removeLyricListener = window.api.onLyricUpdate((data) => {
+      // 接收主窗口发送的歌词并显示
+      if (data?.text !== undefined) {
+        currentLyric.value = data.text
+      }
+      console.log('Lyric window received:', data)
+      setTimeout(() => {
+        console.log(lyricText.value.innerHTML)
+        console.log(lyricText.value.getBoundingClientRect().width)
+        lyricBgWidth.value = lyricText.value.getBoundingClientRect().width
+      }, 10)
+    })
   }
+
+  // 窗口打开时请求当前歌词（延迟一点确保监听器已注册）
+  setTimeout(() => {
+    if (window.api?.requestCurrentLyric) {
+      window.api.requestCurrentLyric()
+      console.log('Lyric window requested current lyric')
+    }
+  }, 100)
 })
 
 onUnmounted(() => {
-  if (window.electron) {
-    window.electron.onLyricUpdate = null
+  // 如果有返回清理函数，调用它
+  if (removeLyricListener && typeof removeLyricListener === 'function') {
+    removeLyricListener()
   }
 })
 </script>
 
 <style scoped>
-.desktop-lyric {
+.desktop-lyric-box {
+  user-select: none;
   width: 100vw;
-  height: 100vh;
   display: flex;
-  align-items: center;
   justify-content: center;
-  background: rgba(0, 0, 0, 0.75);
-  border-radius: 12px;
-  overflow: hidden;
-  -webkit-app-region: drag; /* 允许拖动窗口 */
+  height: 70px;
+  align-items: center;
 }
 
-.desktop-lyric.no-lyric {
-  opacity: 0.6;
+.lyric-bg {
+  height: 70px;
+  background-color: rgba(0, 0, 0, 0.6);
+  width: 200px;
+  position: absolute;
+  border-radius: 0 0 24px 24px;
+  transition: 0.3s;
 }
-
 .lyric-text {
+  position: absolute;
   font-size: 1.8rem;
   font-weight: 600;
-  color: #ffffff;
+  color: rgba(255, 255, 255, 0.6);
   text-align: center;
-  padding: 0 2rem;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 100%;
-  text-shadow: 
-    0 0 10px rgba(255, 255, 255, 0.5),
-    0 0 20px rgba(255, 255, 255, 0.3),
-    0 0 30px rgba(255, 255, 255, 0.2);
-  animation: fadeIn 0.3s ease-out;
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* 鼠标悬停时显示拖动提示 */
-.desktop-lyric:hover::before {
-  content: '⋮⋮';
-  position: absolute;
-  top: 4px;
-  left: 50%;
-  transform: translateX(-50%);
-  font-size: 0.8rem;
-  color: rgba(255, 255, 255, 0.3);
-  letter-spacing: 2px;
+  transition: .1s;
 }
 
 /* 隐藏滚动条 */
