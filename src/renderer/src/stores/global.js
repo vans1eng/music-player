@@ -7,6 +7,7 @@ export const useGlobalStore = defineStore('global', {
       playDetailPageShow: false,
       playListBoxShow: false,
       bottomAreaShow: true,
+      desktopLyricShow: false,
       songLists: [
         {
           name: '111',
@@ -19,6 +20,13 @@ export const useGlobalStore = defineStore('global', {
   actions: {
     setSongs(songs) {
       this.songs = songs
+    },
+    toggleDesktopLyric() {
+      this.desktopLyricShow = !this.desktopLyricShow
+      // 调用主进程 API 切换桌面歌词窗口
+      if (window.api?.toggleLyricWindow) {
+        window.api.toggleLyricWindow(this.desktopLyricShow)
+      }
     }
   }
 })

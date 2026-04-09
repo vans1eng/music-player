@@ -1,7 +1,9 @@
-import { app, shell, BrowserWindow, ipcMain } from 'electron'
+import { app, shell, BrowserWindow, ipcMain, screen } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
+
+let lyricWindow = null
 
 function createWindow() {
   // Create the browser window.
@@ -36,6 +38,64 @@ function createWindow() {
   } else {
     mainWindow.loadFile(join(__dirname, '../renderer/index.html'))
   }
+
+  return mainWindow
+}
+
+// 创建桌面歌词窗口
+function createLyricWindow() {
+  if (lyricWindow && !lyricWindow.isDestroyed()) {
+    lyricWindow.show()
+    return lyricWindow
+  }
+
+  // 获取屏幕尺寸，计算居中位置
+  const { width: screenWidth, height: screenHeight } = screen.getPrimaryDisplay().workAreaSize
+  const windowWidth = 800
+  const windowHeight = 80
+
+  lyricWindow = new BrowserWindow({
+    width: windowWidth,
+    height: windowHeight,
+    x: Math.round((screenWidth - windowWidth) / 2),
+    y: Math.round((screenHeight - windowHeight) / 2),
+    show: false,
+    frame: false,
+    transparent: true,
+    alwaysOnTop: true,
+    skipTaskbar: true,
+    resizable: false,
+    hasShadow: false,
+    webPreferences: {
+      preload: join(__dirname, '../preload/index.js'),
+      sandbox: false
+    }
+  })
+
+  lyricWindow.on('ready-to-show', () => {
+    lyricWindow.show()
+  })
+
+  lyricWindow.on('closed', () => {
+    lyricWindow = null
+  })
+
+  // 加载歌词窗口页面
+  if (is.dev && process.env['ELECTRON_RENDERER_URL']) {
+    lyricWindow.loadURL(`${process.env['ELECTRON_RENDERER_URL']}/lyric.html`)
+  } else {
+    lyricWindow.loadFile(join(__dirname, '../renderer/lyric.html'))
+  }
+
+  return lyricWindow
+}
+
+// 关闭桌面歌词窗口
+function closeLyricWindow() {
+  if (lyricWindow && !lyricWindow.isDestroyed()) {
+    lyricWindow.close()
+    lyricWindow = null
+  }
 }
 
 // This method will be called when Electron has finished
@@ -55,7 +115,30 @@ app.whenReady().then(() => {
   // IPC test
   ipcMain.on('ping', () => console.log('pong'))
 
-  createWindow()
+  // 创建主窗口
+  const mainWindow = createWindow()
+
+  // 处理桌面歌词窗口开关
+  ipcMain.handle('toggle-lyric-window', (_, show) => {
+    if (show) {
+      createLyricWindow()
+    } else {
+      closeLyricWindow()
+    }
+    return true
+  })
+
+  // 同步歌词数据到桌面歌词窗口
+  ipcMain.on('sync-lyric', (_, data) => {
+    if (lyricWindow && !lyricWindow.isDestroyed()) {
+      lyricWindow.webContents.send('lyric-updated', data)
+    }
+  })
+
+  // 主窗口关闭时也关闭歌词窗口
+  mainWindow.on('closed', () => {
+    closeLyricWindow()
+  })
 
   app.on('activate', function () {
     // On macOS it's common to re-create a window in the app when the

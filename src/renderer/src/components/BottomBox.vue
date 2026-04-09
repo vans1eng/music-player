@@ -131,6 +131,35 @@
         </span>
       </span>
       <span class="bottom-right-box">
+        <!-- 桌面歌词切换按钮 -->
+        <span
+          class="desktop-lyric-icon"
+          :class="{ active: globalStoreInstance.desktopLyricShow }"
+          @click="globalStoreInstance.toggleDesktopLyric()"
+          title="桌面歌词"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <rect x="2" y="4" width="20" height="16" rx="2" />
+            <path d="M6 8h.01" />
+            <path d="M10 8h.01" />
+            <path d="M14 8h.01" />
+            <path d="M18 8h.01" />
+            <path d="M8 12h.01" />
+            <path d="M12 12h.01" />
+            <path d="M16 12h.01" />
+            <path d="M7 16h10" />
+          </svg>
+        </span>
         <span class="volume-icon">
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -641,5 +670,31 @@ onUnmounted(() => {
 
 .playList-icon:active {
   scale: 0.8;
+}
+
+.desktop-lyric-icon {
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  margin-right: 10px;
+  transition: 0.2s;
+  opacity: 0.6;
+}
+
+.desktop-lyric-icon:hover {
+  cursor: pointer;
+  opacity: 1;
+}
+
+.desktop-lyric-icon:active {
+  scale: 0.8;
+}
+
+.desktop-lyric-icon.active {
+  opacity: 1;
+  color: #4ade80;
 }
 </style>

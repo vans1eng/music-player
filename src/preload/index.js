@@ -1,8 +1,17 @@
-import { contextBridge } from 'electron'
+import { contextBridge, ipcRenderer } from 'electron'
 import { electronAPI } from '@electron-toolkit/preload'
 
 // Custom APIs for renderer
-const api = {}
+const api = {
+  // 切换桌面歌词窗口显示/隐藏
+  toggleLyricWindow: (show) => ipcRenderer.invoke('toggle-lyric-window', show),
+  // 同步歌词数据
+  syncLyric: (data) => ipcRenderer.send('sync-lyric', data),
+  // 监听歌词更新
+  onLyricUpdate: (callback) => {
+    ipcRenderer.on('lyric-updated', (_, data) => callback(data))
+  }
+}
 
 // Use `contextBridge` APIs to expose Electron APIs to
 // renderer only if context isolation is enabled, otherwise
