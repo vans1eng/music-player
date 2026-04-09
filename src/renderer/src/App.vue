@@ -23,9 +23,23 @@ const globalStoreInstance = useGlobalStore()
 
 onBeforeMount(async () => {
   playerStoreInstance.lyricIndex = 0
-  const songs = await getSongs()
+
+  // 从主进程加载歌曲列表（自动分配 id）
+  const songs = await globalStoreInstance.loadSongs()
+  console.log('Loaded songs from main:', songs)
+
+  // 为每首歌加载歌词
+  for (const song of songs) {
+    song.lyrics = await readLyrics(song.lyricUrl, song.lyricType)
+  }
+
+  // 更新歌曲列表（包含歌词）
   globalStoreInstance.setSongs(songs)
-  console.log('Loaded songs:', songs)
+
+  // 生成播放列表
+  playerStoreInstance.generatePlayListFromSongs()
+
+  // 初始化播放器
   playerStoreInstance.init()
 })
 
@@ -34,38 +48,6 @@ function handleClick() {
     globalStoreInstance.playListBoxShow = false
   }
 }
-async function getSongs() {
-  try {
-    const detailModules = import.meta.glob('./assets/musics/*/detail.json', { query: '?json' })
-    const songs = []
-    for (const path in detailModules) {
-      let s = new Song()
-      const detail = await detailModules[path]()
-      const folderName = path.match(/musics\/([^\/]+)\/detail\.json/)[1]
-      const lyricUrl = new URL(`./assets/musics/${folderName}/lyric.lrc`, import.meta.url).href
-      const ls = await readLyrics(lyricUrl, detail.default.lyricType)
-      s.id = detail.default.id
-      s.name = detail.default.name
-      s.artist = detail.default.artist
-      s.album = detail.default.album
-      s.coverUrl = new URL(
-        `./assets/musics/${folderName}/cover.${detail.default.coverForm}`,
-        import.meta.url
-      ).href
-      s.songUrl = new URL(`./assets/musics/${folderName}/song.mp3`, import.meta.url).href
-      s.lyrics = ls
-      s.offset = detail.default.offset
-      s.duration = detail.default.duration
-      s.lyricType = detail.default.lyricType
-      songs.push(s)
-    }
-    return songs
-  } catch (err) {
-    console.error('读取歌曲失败:', err)
-    return []
-  }
-}
-
 function extractAllParts(text) {
   const regex = /\[(.*?)\]|([^\[\]]+)/g
   const parts = []
@@ -88,7 +70,9 @@ function extractAllParts(text) {
 
 async function readLyrics(lyricUrl, type) {
   try {
-    const response = await fetch(lyricUrl)
+    // 如果是相对路径，转换为完整 URL
+    const fullUrl = lyricUrl.startsWith('http') ? lyricUrl : new URL(`./assets/${lyricUrl}`, import.meta.url).href
+    const response = await fetch(fullUrl)
     if (!response.ok) {
       console.error('读取歌词失败:', response.status, response.statusText)
       return []

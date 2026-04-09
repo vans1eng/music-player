@@ -2,8 +2,70 @@ import { app, shell, BrowserWindow, ipcMain, screen } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
+import fs from 'fs'
 
 let lyricWindow = null
+
+// 扫描 musics 文件夹，自动分配 id
+async function scanMusicFolders() {
+  const songs = []
+  let id = 0
+
+  // 根据环境确定 musics 文件夹路径
+  const musicsPath = is.dev
+    ? join(__dirname, '../../src/renderer/src/assets/musics')
+    : join(process.resourcesPath, 'musics')
+
+  console.log('Scanning music folder:', musicsPath)
+
+  try {
+    // 读取 musics 文件夹下的所有子文件夹
+    const folders = fs.readdirSync(musicsPath, { withFileTypes: true })
+      .filter(dirent => dirent.isDirectory())
+      .map(dirent => dirent.name)
+      .sort() // 按文件夹名排序
+
+    console.log('Found folders:', folders)
+
+    for (const folder of folders) {
+      const folderPath = join(musicsPath, folder)
+      const detailPath = join(folderPath, 'detail.json')
+
+      // 检查 detail.json 是否存在
+      if (fs.existsSync(detailPath)) {
+        try {
+          const detailData = JSON.parse(fs.readFileSync(detailPath, 'utf-8'))
+
+          // 构建歌曲对象，自动分配 id
+          const song = {
+            id: id++, // 自动分配递增 id
+            name: detailData.name || folder,
+            artist: detailData.artist || 'Unknown',
+            album: detailData.album || '',
+            offset: detailData.offset || 0,
+            duration: detailData.duration || 0,
+            lyricType: detailData.lyricType || false,
+            coverUrl: `musics/${folder}/cover.${detailData.coverForm || 'jpg'}`,
+            songUrl: `musics/${folder}/song.mp3`,
+            lyricUrl: `musics/${folder}/lyric.lrc`
+          }
+
+          songs.push(song)
+          console.log(`Loaded song: ${song.name} (id: ${song.id})`)
+        } catch (err) {
+          console.error(`Error reading detail.json in ${folder}:`, err)
+        }
+      } else {
+        console.warn(`No detail.json found in ${folder}`)
+      }
+    }
+  } catch (err) {
+    console.error('Error scanning music folders:', err)
+  }
+
+  console.log(`Total songs loaded: ${songs.length}`)
+  return songs
+}
 
 function createWindow() {
   // Create the browser window.
@@ -116,8 +178,19 @@ app.whenReady().then(() => {
   // IPC test
   ipcMain.on('ping', () => console.log('pong'))
 
+  // 扫描歌曲并存储
+  let songsCache = []
+
   // 创建主窗口
   const mainWindow = createWindow()
+
+  // 处理获取歌曲列表请求
+  ipcMain.handle('get-songs', async () => {
+    if (songsCache.length === 0) {
+      songsCache = await scanMusicFolders()
+    }
+    return songsCache
+  })
 
   // 处理桌面歌词窗口开关
   ipcMain.handle('toggle-lyric-window', (_, show) => {

@@ -18,7 +18,7 @@ export const usePlayerStore = defineStore('player', {
       audio: new Audio(),
       lyricIndex: 0,
       lyricOffset: 0,
-      playList: [23, 22, 21, 19, 20, 18, 17, 16, 15, 13, 12, 11, 10, 9, 8, 0, 1, 2, 3, 4, 5, 6, 7],
+      playList: [], // 初始为空，从歌曲列表自动生成
       playIndex: 0,
       volume: 0.5
     }
@@ -48,7 +48,19 @@ export const usePlayerStore = defineStore('player', {
       }
       this.playSong()
     },
+    // 从 globalStore 的歌曲生成播放列表
+    generatePlayListFromSongs() {
+      const globalStoreInstance = useGlobalStore()
+      // 使用所有歌曲的 id 作为播放列表
+      this.playList = globalStoreInstance.songs.map(song => song.id)
+      console.log('Generated playList:', this.playList)
+    },
+    // 初始化播放器
     init() {
+      // 如果 playList 为空，从歌曲列表生成
+      if (this.playList.length === 0) {
+        this.generatePlayListFromSongs()
+      }
       this.playIndex = 0
       this.playSong()
     },
@@ -59,7 +71,18 @@ export const usePlayerStore = defineStore('player', {
       )
 
       if (this.nowPlaySong) {
-        this.audio.src = this.nowPlaySong.songUrl
+        // 处理相对路径为完整 URL
+        const songUrl = this.nowPlaySong.songUrl.startsWith('http')
+          ? this.nowPlaySong.songUrl
+          : new URL(`./assets/${this.nowPlaySong.songUrl}`, import.meta.url).href
+        const coverUrl = this.nowPlaySong.coverUrl.startsWith('http')
+          ? this.nowPlaySong.coverUrl
+          : new URL(`./assets/${this.nowPlaySong.coverUrl}`, import.meta.url).href
+
+        this.nowPlaySong.songUrl = songUrl
+        this.nowPlaySong.coverUrl = coverUrl
+
+        this.audio.src = songUrl
         this.lyricIndex = 0
         this.lyricOffset = this.nowPlaySong.offset
         this.isPlaying = true

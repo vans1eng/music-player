@@ -21,7 +21,9 @@ const api = {
     const handler = () => callback()
     ipcRenderer.on('request-current-lyric', handler)
     return () => ipcRenderer.removeListener('request-current-lyric', handler)
-  }
+  },
+  // 获取歌曲列表（自动扫描 musics 文件夹）
+  getSongs: () => ipcRenderer.invoke('get-songs')
 }
 
 // Use `contextBridge` APIs to expose Electron APIs to
