@@ -3,6 +3,7 @@ export default class Song {
    * 构造函数
    * @param {Object} options - 初始化参数
    * @param {Number} options.id - id
+   * @param {string} options.folderName - 文件夹名称（唯一标识）
    * @param {string} options.name - 歌曲名
    * @param {string} options.artist - 作者
    * @param {string} options.album - 专辑
@@ -17,6 +18,7 @@ export default class Song {
    */
   constructor(options = {}) {
     this.id = options.id || 0
+    this.folderName = options.folderName || ''
     this.name = options.name || ''
     this.artist = options.artist || ''
     this.album = options.album || ''

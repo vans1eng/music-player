@@ -31,13 +31,18 @@ onBeforeMount(async () => {
   // 更新歌曲列表
   globalStoreInstance.setSongs(songs)
 
-  // 生成播放列表和歌单
-  const allSongIds = songs.map(song => song.id)
-  globalStoreInstance.songLists = [{
-    name: '全部歌曲',
-    songList: allSongIds
-  }]
-  playerStoreInstance.playList = allSongIds
+  // 生成播放列表和歌单（使用 folderName 作为唯一标识）
+  const allSongFolders = songs.map((song) => song.folderName)
+  globalStoreInstance.songLists = [
+    {
+      name: 'songList',
+      songList: allSongFolders
+    }
+  ]
+  playerStoreInstance.playList = allSongFolders
+
+  // 加载自定义歌单
+  globalStoreInstance.loadCustomPlaylists()
 
   // 初始化播放器
   playerStoreInstance.init()
@@ -59,7 +64,8 @@ async function loadSongsWithAutoId() {
     const basePath = `./assets/musics/${folderName}`
 
     const song = new Song()
-    song.id = id++  // 自动分配递增 id
+    song.id = id++ // 自动分配递增 id
+    song.folderName = folderName // 使用文件夹名称作为唯一标识
     song.name = detail.default.name || folderName
     song.artist = detail.default.artist || 'Unknown'
     song.album = detail.default.album || ''
@@ -151,7 +157,7 @@ async function readLyrics(lyricUrl, type, isBilingual = false) {
 
     if (isBilingual) {
       // 双语歌词：一行原文，一行翻译
-      const lines = content.split('\n').filter(v => v && v.includes('['))
+      const lines = content.split('\n').filter((v) => v && v.includes('['))
       for (let i = 0; i < lines.length; i += 2) {
         const original = parseLyricLine(lines[i])
         if (!original) continue

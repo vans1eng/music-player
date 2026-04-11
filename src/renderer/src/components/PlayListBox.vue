@@ -31,11 +31,11 @@ const globalStoreInstance = useGlobalStore()
 
 const playList = computed(() => {
   let l = []
-  playerStoreInstance.playList.forEach((i) => {
-    const song = globalStoreInstance.songs.find((s) => s.id === i)
+  playerStoreInstance.playList.forEach((folderName) => {
+    const song = globalStoreInstance.songs.find((s) => s.folderName === folderName)
     if (song) {
       var newI = {
-        index: song.id,
+        index: folderName,
         name: song.name,
         artist: song.artist,
         duration: song.duration

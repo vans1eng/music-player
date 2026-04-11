@@ -34,28 +34,7 @@
         </svg>
         Van Player
       </div>
-      <div class="list-box">
-        <div class="plus-songList-box">
-          <div class="plus-songList-btn">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              class="lucide lucide-plus-icon lucide-plus"
-            >
-              <path d="M5 12h14" />
-              <path d="M12 5v14" />
-            </svg>
-            新建歌单
-          </div>
-        </div>
-      </div>
+      <div class="list-box"></div>
     </div>
     <div class="right-tabbar">
       <div class="songList-message-box">

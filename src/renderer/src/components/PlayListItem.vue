@@ -27,7 +27,7 @@ const playerStoreInstance = usePlayerStore()
 
 const props = defineProps({
   index: Number,
-  songId: Number,
+  songId: String,
   name: String,
   artist: String,
   duration: Number
