@@ -14,7 +14,8 @@ function initLogging() {
     const exePath = app.getPath('exe')
     let appDir
     if (process.platform === 'darwin') {
-      appDir = join(exePath, '..', '..', '..')
+      // 日志也放在 Desktop，与 musics 文件夹同级
+      appDir = join(exePath, '..', '..', '..', '..')
     } else {
       appDir = join(exePath, '..')
     }
@@ -73,8 +74,8 @@ async function scanMusicFolders() {
     // Windows: exe 在安装目录，直接取 dirname
     let appDir
     if (process.platform === 'darwin') {
-      // macOS: xxx.app/Contents/MacOS/xxx -> xxx.app/Contents -> xxx.app -> xxx.app 父目录
-      appDir = join(exePath, '..', '..', '..')
+      // macOS: xxx.app/Contents/MacOS/xxx -> xxx.app/Contents -> xxx.app -> xxx.app 父目录(Desktop)
+      appDir = join(exePath, '..', '..', '..', '..')
     } else {
       // Windows/Linux: 直接取 exe 所在目录
       appDir = join(exePath, '..')
