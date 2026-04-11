@@ -12,6 +12,14 @@ export default defineConfig({
       }
     },
     plugins: [vue()],
+    server: {
+      hmr: {
+        overlay: true
+      },
+      host: true,
+      port: 3344,
+      strictPort: true
+    },
     build: {
       rollupOptions: {
         input: {

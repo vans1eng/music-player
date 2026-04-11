@@ -1,6 +1,6 @@
 <template>
   <div class="home-page">
-    <div class="left-tabbar">
+    <!-- <div class="left-tabbar">
       <div class="logo-box">
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -65,25 +65,15 @@
             <tr v-for="(song, index) in nowSongList" :key="index">
               <td style="width: 40px; text-align: center">{{ index }}</td>
               <td style="flex: 4">
-                {{
-                  globalStoreInstance.songs.length > 1
-                    ? globalStoreInstance.songs.find((s) => s.id === song).name
-                    : ''
-                }}
+                {{ globalStoreInstance.songs.find((s) => s.id === song)?.name ?? '' }}
               </td>
               <td style="flex: 3">
-                {{
-                  globalStoreInstance.songs.length > 1
-                    ? globalStoreInstance.songs.find((s) => s.id === song).artist
-                    : ''
-                }}
+                {{ globalStoreInstance.songs.find((s) => s.id === song)?.artist ?? '' }}
               </td>
               <td style="width: 60px">
                 {{
                   formatTime(
-                    globalStoreInstance.songs.length > 1
-                      ? globalStoreInstance.songs.find((s) => s.id === song).duration
-                      : 0
+                    globalStoreInstance.songs.find((s) => s.id === song)?.duration ?? 0
                   )
                 }}
               </td>
@@ -91,15 +81,42 @@
           </tbody>
         </table>
       </div>
+    </div> -->
+    <div class="page-switch-btn-box">
+      <div class="page-switch-btns">
+        <div
+          class="page-switch-slide-btn"
+          :style="{ transform: `translateX(${homePageIndex === 0 ? 0 : 80}px)` }"
+        ></div>
+        <router-link
+          to="/home/all"
+          class="page-switch-btn"
+          :class="{ active: homePageIndex === 0 }"
+          @click="switchPage(0)"
+        >
+          全部
+        </router-link>
+        <router-link
+          to="/home/playlist"
+          class="page-switch-btn"
+          :class="{ active: homePageIndex === 1 }"
+          @click="switchPage(1)"
+        >
+          歌单
+        </router-link>
+      </div>
     </div>
+    <router-view> </router-view>
   </div>
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useGlobalStore } from '../../stores/global'
 
 const globalStoreInstance = useGlobalStore()
+
+const homePageIndex = ref(0)
 
 const nowSongList = computed(() => {
   if (globalStoreInstance.songLists.length > 0) {
@@ -154,6 +171,10 @@ function formatTime(duration) {
   }
   return `${minStr}:${secStr}`
 }
+
+function switchPage(index) {
+  homePageIndex.value = index
+}
 </script>
 
 <style scoped>
@@ -165,10 +186,58 @@ function formatTime(duration) {
   height: 100%;
   display: flex;
   padding-top: 30px;
-  background-color: #000;
+  background-color: #252525;
+  flex-direction: column;
 }
 
-.left-tabbar {
+.page-switch-btn-box {
+  display: flex;
+  justify-content: center;
+}
+
+.page-switch-btns {
+  position: relative;
+  background-color: rgb(69, 69, 69);
+  height: 40px;
+  width: 160px;
+  display: flex;
+  border-radius: 40px;
+  margin-top: clamp(10px, 3vh, 50px);
+}
+
+.page-switch-btn {
+  z-index: 10;
+  flex: 1;
+  border-radius: 40px;
+  text-align: center;
+  line-height: 40px;
+  transition: 0.3s;
+  text-decoration: none;
+}
+
+.page-switch-btn:hover {
+  cursor: pointer;
+}
+
+.page-switch-btn.active {
+  color: rgb(42, 42, 42);
+}
+
+.page-switch-btn:not(.active) {
+  color: white;
+}
+
+.page-switch-slide-btn {
+  background-color: #d2d2d2;
+  position: absolute;
+  width: 80px;
+  height: 40px;
+  border-radius: 40px;
+  z-index: 0;
+  transition: 0.3s;
+}
+
+/* .left-tabbar {
   width: 230px;
   height: 100%;
   display: flex;
@@ -360,5 +429,5 @@ function formatTime(duration) {
 
 .songList-table tbody {
   overflow-y: scroll;
-}
+} */
 </style>
