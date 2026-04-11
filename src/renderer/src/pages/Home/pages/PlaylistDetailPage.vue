@@ -218,7 +218,7 @@
             @dblclick="playSong(song, index)"
           >
             <div class="cell" style="flex: 8">
-              <div class="songCover" :style="{ backgroundImage: `url(${song.coverUrl})` }"></div>
+              <img class="songCover" :src="song.coverUrl" />
               <div class="songDetail">
                 <div class="songName">{{ song.name }}</div>
                 <div class="songArtist">{{ song.artist }}</div>

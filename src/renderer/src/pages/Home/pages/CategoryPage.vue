@@ -242,7 +242,8 @@ function openCategory(type, name) {
 .category-page {
   flex: 1;
   overflow-y: auto;
-  padding: 20px 50px;
+  padding-inline: 50px;
+  padding-top: 20px;
   padding-bottom: 100px;
 }
 
