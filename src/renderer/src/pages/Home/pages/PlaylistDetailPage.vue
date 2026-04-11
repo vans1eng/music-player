@@ -535,8 +535,8 @@ function addSelectedSongs() {
 }
 
 function playSong(song, index) {
-  // 设置播放列表为当前歌单的歌曲
-  playerStoreInstance.playList = playlistSongs.value.map((s) => s.folderName)
+  // 设置播放列表为排序后的歌单歌曲
+  playerStoreInstance.playList = sortedPlaylistSongs.value.map((s) => s.folderName)
   if (playerStoreInstance.playIndex != index) {
     // 设置当前播放索引
     playerStoreInstance.playIndex = index

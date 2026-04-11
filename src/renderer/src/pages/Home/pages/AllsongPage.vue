@@ -361,8 +361,8 @@ function showAddSongList(e) {
 }
 
 function playSong(song, index) {
-  // 设置播放列表为全部歌曲
-  playerStoreInstance.playList = globalStoreInstance.songs.map((s) => s.folderName)
+  // 设置播放列表为排序后的歌曲列表
+  playerStoreInstance.playList = sortedSongs.value.map((s) => s.folderName)
   if (playerStoreInstance.playIndex != index) {
     // 设置当前播放索引
     playerStoreInstance.playIndex = index
