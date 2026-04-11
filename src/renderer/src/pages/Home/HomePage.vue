@@ -106,7 +106,7 @@
         </router-link>
       </div>
     </div>
-    <router-view> </router-view>
+    <router-view :key="$route.path"></router-view>
   </div>
 </template>
 
@@ -179,6 +179,7 @@ function switchPage(index) {
 
 <style scoped>
 .home-page {
+  padding-bottom: 95px;
   position: absolute;
   top: 0;
   left: 0;

@@ -6,6 +6,7 @@ export const useGlobalStore = defineStore('global', {
       songs: [],
       playDetailPageShow: false,
       playListBoxShow: false,
+      addSongListBoxShow: false,
       bottomAreaShow: true,
       desktopLyricShow: false,
       songLists: [], // 初始为空，加载歌曲后自动生成

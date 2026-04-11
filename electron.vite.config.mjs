@@ -17,7 +17,7 @@ export default defineConfig({
         overlay: true
       },
       host: true,
-      port: 3344,
+      port: 3345,
       strictPort: true
     },
     build: {

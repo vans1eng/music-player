@@ -70,7 +70,7 @@ onUnmounted(() => {
 
 .lyric-bg {
   height: 70px;
-  background-color: rgba(0, 174, 255, 0.6);
+  background-color: rgba(255, 234, 0, 0.6);
   width: 200px;
   position: absolute;
   border-radius: 0 0 24px 24px;

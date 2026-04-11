@@ -1,6 +1,7 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
 import AllSongPage from '../pages/Home/pages/AllsongPage.vue'
 import PlaylistPage from '../pages/Home/pages/PlaylistPage.vue'
+import PlaylistDetailPage from '../pages/Home/pages/PlaylistDetailPage.vue'
 
 const routes = [
   {
@@ -16,6 +17,11 @@ const routes = [
     path: '/home/playlist',
     name: 'Playlist',
     component: PlaylistPage
+  },
+  {
+    path: '/home/playlist/:id',
+    name: 'PlaylistDetail',
+    component: PlaylistDetailPage
   }
 ]
 

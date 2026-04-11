@@ -93,6 +93,9 @@ function handleClick() {
   if (globalStoreInstance.playListBoxShow) {
     globalStoreInstance.playListBoxShow = false
   }
+  if (globalStoreInstance.addSongListBoxShow) {
+    globalStoreInstance.addSongListBoxShow = false
+  }
 }
 function extractAllParts(text) {
   const regex = /\[(.*?)\]|([^\[\]]+)/g
