@@ -4,21 +4,181 @@
     <div class="table-header">
       <div class="header-cell sortable" style="flex: 8" @click="toggleNameArtistSort">
         歌名/作者
-        <span v-if="sortState.nameArtist === 1" class="sort-indicator">↑歌名</span>
-        <span v-else-if="sortState.nameArtist === 2" class="sort-indicator">↓歌名</span>
-        <span v-else-if="sortState.nameArtist === 3" class="sort-indicator">↑作者</span>
-        <span v-else-if="sortState.nameArtist === 4" class="sort-indicator">↓作者</span>
+        <span v-if="sortState.nameArtist === 1" class="sort-indicator"
+          ><svg
+            xmlns="http://www.w3.org/2000/svg"
+            xmlns:xlink="http://www.w3.org/1999/xlink"
+            viewBox="0 0 16 16"
+            width="16.000000"
+            height="16.000000"
+            fill="none"
+            customFrame="#000000"
+          >
+            <g id="组合 14">
+              <rect id="矩形 2" width="16.000000" height="16.000000" x="0.000000" y="0.000000" />
+              <path
+                id="多边形 1"
+                d="M12.1824 8.62204C12.5323 8.9251 12.318 9.5 11.855 9.5L4.14496 9.5C3.68202 9.5 3.46768 8.9251 3.81763 8.62204L7.67267 5.28347C7.86056 5.12076 8.13944 5.12076 8.32733 5.28347L12.1824 8.62204Z"
+                fill="white"
+                fill-rule="evenodd"
+              />
+            </g></svg
+          >歌名</span
+        >
+        <span v-else-if="sortState.nameArtist === 2" class="sort-indicator"
+          ><svg
+            xmlns="http://www.w3.org/2000/svg"
+            xmlns:xlink="http://www.w3.org/1999/xlink"
+            viewBox="0 0 16 16"
+            width="16.000000"
+            height="16.000000"
+            fill="none"
+            customFrame="#000000"
+            style="scale: 1 -1"
+          >
+            <g id="组合 14">
+              <rect id="矩形 2" width="16.000000" height="16.000000" x="0.000000" y="0.000000" />
+              <path
+                id="多边形 1"
+                d="M12.1824 8.62204C12.5323 8.9251 12.318 9.5 11.855 9.5L4.14496 9.5C3.68202 9.5 3.46768 8.9251 3.81763 8.62204L7.67267 5.28347C7.86056 5.12076 8.13944 5.12076 8.32733 5.28347L12.1824 8.62204Z"
+                fill="white"
+                fill-rule="evenodd"
+              />
+            </g></svg
+          >歌名</span
+        >
+        <span v-else-if="sortState.nameArtist === 3" class="sort-indicator"
+          ><svg
+            xmlns="http://www.w3.org/2000/svg"
+            xmlns:xlink="http://www.w3.org/1999/xlink"
+            viewBox="0 0 16 16"
+            width="16.000000"
+            height="16.000000"
+            fill="none"
+            customFrame="#000000"
+          >
+            <g id="组合 14">
+              <rect id="矩形 2" width="16.000000" height="16.000000" x="0.000000" y="0.000000" />
+              <path
+                id="多边形 1"
+                d="M12.1824 8.62204C12.5323 8.9251 12.318 9.5 11.855 9.5L4.14496 9.5C3.68202 9.5 3.46768 8.9251 3.81763 8.62204L7.67267 5.28347C7.86056 5.12076 8.13944 5.12076 8.32733 5.28347L12.1824 8.62204Z"
+                fill="white"
+                fill-rule="evenodd"
+              />
+            </g></svg
+          >作者</span
+        >
+        <span v-else-if="sortState.nameArtist === 4" class="sort-indicator"
+          ><svg
+            xmlns="http://www.w3.org/2000/svg"
+            xmlns:xlink="http://www.w3.org/1999/xlink"
+            viewBox="0 0 16 16"
+            width="16.000000"
+            height="16.000000"
+            fill="none"
+            customFrame="#000000"
+            style="scale: 1 -1"
+          >
+            <g id="组合 14">
+              <rect id="矩形 2" width="16.000000" height="16.000000" x="0.000000" y="0.000000" />
+              <path
+                id="多边形 1"
+                d="M12.1824 8.62204C12.5323 8.9251 12.318 9.5 11.855 9.5L4.14496 9.5C3.68202 9.5 3.46768 8.9251 3.81763 8.62204L7.67267 5.28347C7.86056 5.12076 8.13944 5.12076 8.32733 5.28347L12.1824 8.62204Z"
+                fill="white"
+                fill-rule="evenodd"
+              />
+            </g></svg
+          >作者</span
+        >
       </div>
       <div class="header-cell" style="flex: 0.5"></div>
       <div class="header-cell sortable" style="flex: 3" @click="toggleAlbumSort">
         专辑
-        <span v-if="sortState.album === 1" class="sort-indicator">↑</span>
-        <span v-else-if="sortState.album === 2" class="sort-indicator">↓</span>
+        <span v-if="sortState.album === 1" class="sort-indicator"
+          ><svg
+            xmlns="http://www.w3.org/2000/svg"
+            xmlns:xlink="http://www.w3.org/1999/xlink"
+            viewBox="0 0 16 16"
+            width="16.000000"
+            height="16.000000"
+            fill="none"
+            customFrame="#000000"
+          >
+            <g id="组合 14">
+              <rect id="矩形 2" width="16.000000" height="16.000000" x="0.000000" y="0.000000" />
+              <path
+                id="多边形 1"
+                d="M12.1824 8.62204C12.5323 8.9251 12.318 9.5 11.855 9.5L4.14496 9.5C3.68202 9.5 3.46768 8.9251 3.81763 8.62204L7.67267 5.28347C7.86056 5.12076 8.13944 5.12076 8.32733 5.28347L12.1824 8.62204Z"
+                fill="white"
+                fill-rule="evenodd"
+              />
+            </g></svg
+        ></span>
+        <span v-else-if="sortState.album === 2" class="sort-indicator"
+          ><svg
+            xmlns="http://www.w3.org/2000/svg"
+            xmlns:xlink="http://www.w3.org/1999/xlink"
+            viewBox="0 0 16 16"
+            width="16.000000"
+            height="16.000000"
+            fill="none"
+            customFrame="#000000"
+            style="scale: 1 -1"
+          >
+            <g id="组合 14">
+              <rect id="矩形 2" width="16.000000" height="16.000000" x="0.000000" y="0.000000" />
+              <path
+                id="多边形 1"
+                d="M12.1824 8.62204C12.5323 8.9251 12.318 9.5 11.855 9.5L4.14496 9.5C3.68202 9.5 3.46768 8.9251 3.81763 8.62204L7.67267 5.28347C7.86056 5.12076 8.13944 5.12076 8.32733 5.28347L12.1824 8.62204Z"
+                fill="white"
+                fill-rule="evenodd"
+              />
+            </g></svg
+        ></span>
       </div>
       <div class="header-cell sortable" style="width: 75px" @click="toggleDurationSort">
         长度
-        <span v-if="sortState.duration === 1" class="sort-indicator">↑</span>
-        <span v-else-if="sortState.duration === 2" class="sort-indicator">↓</span>
+        <span v-if="sortState.duration === 1" class="sort-indicator"
+          ><svg
+            xmlns="http://www.w3.org/2000/svg"
+            xmlns:xlink="http://www.w3.org/1999/xlink"
+            viewBox="0 0 16 16"
+            width="16.000000"
+            height="16.000000"
+            fill="none"
+            customFrame="#000000"
+          >
+            <g id="组合 14">
+              <rect id="矩形 2" width="16.000000" height="16.000000" x="0.000000" y="0.000000" />
+              <path
+                id="多边形 1"
+                d="M12.1824 8.62204C12.5323 8.9251 12.318 9.5 11.855 9.5L4.14496 9.5C3.68202 9.5 3.46768 8.9251 3.81763 8.62204L7.67267 5.28347C7.86056 5.12076 8.13944 5.12076 8.32733 5.28347L12.1824 8.62204Z"
+                fill="white"
+                fill-rule="evenodd"
+              />
+            </g></svg
+        ></span>
+        <span v-else-if="sortState.duration === 2" class="sort-indicator"
+          ><svg
+            xmlns="http://www.w3.org/2000/svg"
+            xmlns:xlink="http://www.w3.org/1999/xlink"
+            viewBox="0 0 16 16"
+            width="16.000000"
+            height="16.000000"
+            fill="none"
+            customFrame="#000000"
+            style="1 -1"
+          >
+            <g id="组合 14">
+              <rect id="矩形 2" width="16.000000" height="16.000000" x="0.000000" y="0.000000" />
+              <path
+                id="多边形 1"
+                d="M12.1824 8.62204C12.5323 8.9251 12.318 9.5 11.855 9.5L4.14496 9.5C3.68202 9.5 3.46768 8.9251 3.81763 8.62204L7.67267 5.28347C7.86056 5.12076 8.13944 5.12076 8.32733 5.28347L12.1824 8.62204Z"
+                fill="white"
+                fill-rule="evenodd"
+              />
+            </g></svg
+        ></span>
       </div>
     </div>
 
@@ -262,6 +422,8 @@ function formatTime(duration) {
 }
 
 .sort-indicator {
+  display: flex;
+  align-items: center;
   font-size: 11px;
   color: #7fffb0;
   font-weight: normal;
