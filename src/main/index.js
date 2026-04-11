@@ -12,9 +12,24 @@ async function scanMusicFolders() {
   let id = 0
 
   // 根据环境确定 musics 文件夹路径
-  const musicsPath = is.dev
-    ? join(__dirname, '../../src/renderer/src/assets/musics')
-    : join(process.resourcesPath, 'musics')
+  let musicsPath
+  if (is.dev) {
+    musicsPath = join(__dirname, '../../src/renderer/src/assets/musics')
+  } else {
+    // 生产环境：读取应用程序同目录下的 musics 文件夹
+    const exePath = app.getPath('exe')
+    // macOS: exe 在 xxx.app/Contents/MacOS/，需要回到 .app 同级目录
+    // Windows: exe 在安装目录，直接取 dirname
+    let appDir
+    if (process.platform === 'darwin') {
+      // macOS: xxx.app/Contents/MacOS/xxx -> xxx.app 同级
+      appDir = join(exePath, '..', '..', '..', '..')
+    } else {
+      // Windows/Linux: 直接取 exe 所在目录
+      appDir = join(exePath, '..')
+    }
+    musicsPath = join(appDir, 'musics')
+  }
 
   console.log('Scanning music folder:', musicsPath)
 
@@ -36,18 +51,29 @@ async function scanMusicFolders() {
         try {
           const detailData = JSON.parse(fs.readFileSync(detailPath, 'utf-8'))
 
+          // 读取歌词文件内容
+          const lyricPath = join(folderPath, `lyric.lrc`)
+          let lyrics = []
+          if (fs.existsSync(lyricPath)) {
+            const lyricContent = fs.readFileSync(lyricPath, 'utf-8')
+            lyrics = parseLyrics(lyricContent, detailData.lyricType || false, detailData.isBilingual || false)
+          }
+
           // 构建歌曲对象，自动分配 id
+          // 使用 file:// 协议让渲染进程可以访问这些文件
           const song = {
             id: id++, // 自动分配递增 id
+            folderName: folder,
             name: detailData.name || folder,
             artist: detailData.artist || 'Unknown',
             album: detailData.album || '',
             offset: detailData.offset || 0,
             duration: detailData.duration || 0,
             lyricType: detailData.lyricType || false,
-            coverUrl: `musics/${folder}/cover.${detailData.coverForm || 'jpg'}`,
-            songUrl: `musics/${folder}/song.mp3`,
-            lyricUrl: `musics/${folder}/lyric.lrc`
+            isBilingual: detailData.isBilingual || false,
+            coverUrl: `file://${join(folderPath, `cover.${detailData.coverForm || 'jpg'}`)}`,
+            songUrl: `file://${join(folderPath, 'song.mp3')}`,
+            lyrics: lyrics
           }
 
           songs.push(song)
@@ -65,6 +91,95 @@ async function scanMusicFolders() {
 
   console.log(`Total songs loaded: ${songs.length}`)
   return songs
+}
+
+// 解析歌词内容
+function parseLyrics(content, type, isBilingual = false) {
+  const lyricList = []
+  
+  if (!content) return lyricList
+
+  if (isBilingual) {
+    // 双语歌词：一行原文，一行翻译
+    const lines = content.split('\n').filter((v) => v && v.includes('['))
+    for (let i = 0; i < lines.length; i += 2) {
+      const original = parseLyricLine(lines[i])
+      if (!original) continue
+
+      const result = {
+        time: original.time,
+        lyric: original.lyric
+      }
+
+      // 检查下一行是否是翻译（时间戳接近）
+      if (i + 1 < lines.length) {
+        const translation = parseLyricLine(lines[i + 1])
+        if (translation) {
+          result.translation = translation.lyric
+        }
+      }
+
+      lyricList.push(result)
+    }
+  } else if (!type) {
+    // 普通歌词
+    content.split('\n').forEach(function (v) {
+      const parsed = parseLyricLine(v)
+      if (parsed) {
+        lyricList.push(parsed)
+      }
+    })
+  } else {
+    // 逐字歌词
+    content.split('\n').forEach(function (v) {
+      if (v === '') {
+        return
+      }
+      const parts = extractAllParts(v)
+      lyricList.push(parts)
+    })
+  }
+
+  return lyricList
+}
+
+// 解析单行歌词
+function parseLyricLine(line) {
+  if (!line || !line.includes('[')) return null
+
+  const parts = line.split('[')
+  if (parts.length < 2) return null
+  const timePart = parts[1].split(']')
+  if (timePart.length < 2) return null
+  const time = timePart[0]
+  const lyric = timePart[1]
+  const timeSplit = time.split(':')
+  if (timeSplit.length < 2) return null
+  const min = Number(timeSplit[0])
+  const sec = min * 60 + Number(timeSplit[1])
+
+  return { time: sec, lyric: lyric }
+}
+
+// 提取逐字歌词的所有部分
+function extractAllParts(text) {
+  const regex = /\[(.*?)\]|([^\[\]]+)/g
+  const parts = []
+  let match
+
+  while ((match = regex.exec(text)) !== null) {
+    if (match[1]) {
+      // 括号内的内容（时间戳）
+      const min = Number(match[1].split(':')[0])
+      const sec = min * 60 + Number(match[1].split(':')[1])
+      parts.push({ type: 'time', content: sec })
+    } else if (match[2]) {
+      // 括号间的文字
+      parts.push({ type: 'text', content: match[2] })
+    }
+  }
+
+  return parts
 }
 
 function createWindow() {
