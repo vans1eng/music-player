@@ -97,10 +97,18 @@
           全部
         </router-link>
         <router-link
-          to="/home/playlist"
+          to="/home/category"
           class="page-switch-btn"
           :class="{ active: homePageIndex === 1 }"
           @click="switchPage(1)"
+        >
+          分类
+        </router-link>
+        <router-link
+          to="/home/playlist"
+          class="page-switch-btn"
+          :class="{ active: homePageIndex === 2 }"
+          @click="switchPage(2)"
         >
           歌单
         </router-link>
