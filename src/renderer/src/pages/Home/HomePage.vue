@@ -111,7 +111,7 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useGlobalStore } from '../../stores/global'
 
 const globalStoreInstance = useGlobalStore()
@@ -175,6 +175,10 @@ function formatTime(duration) {
 function switchPage(index) {
   homePageIndex.value = index
 }
+
+onMounted(() => {
+  switchPage(0)
+})
 </script>
 
 <style scoped>

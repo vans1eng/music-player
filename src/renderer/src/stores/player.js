@@ -13,7 +13,7 @@ export const usePlayerStore = defineStore('player', {
   state: () => {
     return {
       nowPlaySong: new Song(),
-      isPlaying: true,
+      isPlaying: false,
       currentTime: 0,
       audio: new Audio(),
       lyricIndex: 0,
@@ -128,7 +128,6 @@ export const usePlayerStore = defineStore('player', {
         this.generatePlayListFromSongs()
       }
       this.playIndex = 0
-      this.playSong()
     },
     playSong() {
       const globalStoreInstance = useGlobalStore()
