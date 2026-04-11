@@ -12,6 +12,9 @@ asarUnpack:
   - resources/**
 win:
   executableName: music-player
+  target:
+    - nsis
+    - portable
 nsis:
   artifactName: ${name}-${version}-setup.${ext}
   shortcutName: ${productName}

@@ -1,11 +1,18 @@
 <template>
   <div
     class="playDetail-page"
+    :class="{ 'no-song': !playerStoreInstance.nowPlaySong.folderName }"
     :style="{
-      '--background-image': `url(${playerStoreInstance.nowPlaySong.coverUrl})`,
       transform: `translateY(${globalStoreInstance.playDetailPageShow ? 0 : '200vh'})`
     }"
   >
+    <img
+      v-if="playerStoreInstance.nowPlaySong.folderName"
+      class="background-img"
+      :src="playerStoreInstance.nowPlaySong.coverUrl"
+      alt=""
+    />
+    <div v-if="playerStoreInstance.nowPlaySong.folderName" class="background-overlay"></div>
     <div class="hide-line" @click.stop @click="hidePlayDetailPage()">
       <svg
         xmlns="http://www.w3.org/2000/svg"
@@ -179,30 +186,40 @@ function hidePlayDetailPage() {
   flex-direction: column;
 }
 
-.playDetail-page::before {
-  transition: background-image 0.3s;
-  content: '';
+/* 背景图片 */
+.background-img {
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-  z-index: -1; /* 背景在内容下方 */
-
-  /* 背景图片设置 */
-  background-image: var(--background-image);
-  background-size: cover;
-  background-repeat: no-repeat;
-  background-position: center;
+  width: 100%;
+  height: 100%;
+  z-index: -2;
+  object-fit: cover;
 
   /* 毛玻璃模糊效果 */
   filter: blur(30px);
   -webkit-filter: blur(30px);
 
-  /* 增强模糊效果 */
-  transform: scale(1.1); /* 稍微放大避免模糊边缘留白 */
-  background-color: rgba(0, 0, 0, 0.5); /* 叠加半透明黑色增强效果 */
-  background-blend-mode: overlay;
+  /* 稍微放大避免模糊边缘留白 */
+  transform: scale(1.1);
+}
+
+/* 背景遮罩层 */
+.background-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: -1;
+  background-color: rgba(0, 0, 0, 0.5);
+}
+
+/* 无歌曲时的纯黑色背景 */
+.playDetail-page.no-song {
+  background-color: #000;
 }
 
 .lyric-container {

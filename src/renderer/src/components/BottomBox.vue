@@ -7,11 +7,12 @@
       }"
     >
       <span class="bottom-left-box">
-        <div
-          class="song-cover-img"
-          :style="{ backgroundImage: `url(${playerStoreInstance.nowPlaySong.coverUrl})` }"
-          @click="showPlayDetailPage"
-        >
+        <div class="song-cover-img-box" @click="showPlayDetailPage">
+          <img
+            class="song-cover-img"
+            :src="playerStoreInstance.nowPlaySong.coverUrl"
+            :class="{ 'no-song': !playerStoreInstance.nowPlaySong.folderName }"
+          />
           <div class="playDetailShow-btn">
             <svg
               t="1774066613782"
@@ -32,8 +33,8 @@
           </div>
         </div>
         <div class="song-message-box">
-          <span class="song-name">{{ playerStoreInstance.nowPlaySong.name }}</span>
-          <span class="song-artist">{{ playerStoreInstance.nowPlaySong.artist }} </span>
+          <span class="song-name">{{ playerStoreInstance.nowPlaySong.folderName ? playerStoreInstance.nowPlaySong.name : '未播放' }}</span>
+          <span class="song-artist">{{ playerStoreInstance.nowPlaySong.folderName ? playerStoreInstance.nowPlaySong.artist : '' }}</span>
         </div>
       </span>
       <span class="bottom-mid-box">
@@ -783,23 +784,34 @@ onUnmounted(() => {
   background-color: #a1a1a1;
 }
 
-.song-cover-img {
+.song-cover-img-box{
   min-width: 80px;
   width: 80px;
   height: 80px;
-  background-size: cover;
-  background-repeat: no-repeat;
-  background-position: center;
-  border-radius: 64px;
-  margin-right: 20px;
-  display: flex;
-  overflow: hidden;
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
+  margin-right: 20px;
   transform: translateY(-32px);
   z-index: 10;
+  overflow: hidden;
+  border-radius: 64px;
+}
+
+.song-cover-img {
+  width: 80px;
+  height: 80px;
+  position: relative;
+  display: flex;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.song-cover-img.no-song {
+  background-color: #000;
 }
 
 .song-cover-img::after {
@@ -813,6 +825,7 @@ onUnmounted(() => {
 }
 
 .playDetailShow-btn {
+  position: absolute;
   transition: 0.3s;
   width: 100%;
   height: 100%;
