@@ -119,14 +119,20 @@ async function scanMusicFolders() {
             lyrics = parseLyrics(lyricContent, detailData.lyricType || false, detailData.isBilingual || false)
           }
 
+          // 解析歌手（支持多歌手，用 / 分隔）
+          const artistStr = detailData.artist || 'Unknown'
+          const artists = artistStr.split('/').map(a => a.trim()).filter(Boolean)
+
           // 构建歌曲对象，自动分配 id
           // 使用 file:// 协议让渲染进程可以访问这些文件
           const song = {
             id: id++, // 自动分配递增 id
             folderName: folder,
             name: detailData.name || folder,
-            artist: detailData.artist || 'Unknown',
+            artist: artistStr,        // 原始歌手字符串
+            artists: artists,         // 歌手数组（支持多歌手）
             album: detailData.album || '',
+            language: detailData.language || '其他',  // 语言分类
             offset: detailData.offset || 0,
             duration: detailData.duration || 0,
             lyricType: detailData.lyricType || false,
