@@ -1,8 +1,50 @@
 import { app, shell, BrowserWindow, ipcMain, screen } from 'electron'
-import { join } from 'path'
+import { join, dirname } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 import fs from 'fs'
+
+// 创建日志文件路径（在应用程序同目录）
+const getLogPath = () => {
+  const exePath = app.getPath('exe')
+  let appDir
+  if (process.platform === 'darwin') {
+    appDir = join(exePath, '..', '..', '..')
+  } else {
+    appDir = join(exePath, '..')
+  }
+  return join(appDir, 'app-log.txt')
+}
+
+// 重定向控制台输出到文件（生产环境）
+if (!is.dev) {
+  const logPath = getLogPath()
+  const logStream = fs.createWriteStream(logPath, { flags: 'a' })
+  
+  const originalLog = console.log
+  const originalError = console.error
+  const originalWarn = console.warn
+  
+  console.log = (...args) => {
+    const message = `[${new Date().toISOString()}] [LOG] ${args.join(' ')}\n`
+    logStream.write(message)
+    originalLog.apply(console, args)
+  }
+  
+  console.error = (...args) => {
+    const message = `[${new Date().toISOString()}] [ERROR] ${args.join(' ')}\n`
+    logStream.write(message)
+    originalError.apply(console, args)
+  }
+  
+  console.warn = (...args) => {
+    const message = `[${new Date().toISOString()}] [WARN] ${args.join(' ')}\n`
+    logStream.write(message)
+    originalWarn.apply(console, args)
+  }
+  
+  console.log('Logging to:', logPath)
+}
 
 let lyricWindow = null
 
