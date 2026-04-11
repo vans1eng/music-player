@@ -13,25 +13,41 @@ async function scanMusicFolders() {
 
   // 根据环境确定 musics 文件夹路径
   let musicsPath
-  if (is.dev) {
+  
+  // 使用 process.env.NODE_ENV 判断环境更可靠
+  const isDev = process.env.NODE_ENV === 'development' || !app.isPackaged
+  
+  if (isDev) {
     musicsPath = join(__dirname, '../../src/renderer/src/assets/musics')
+    console.log('Development mode - using dev path')
   } else {
     // 生产环境：读取应用程序同目录下的 musics 文件夹
     const exePath = app.getPath('exe')
+    console.log('Executable path:', exePath)
+    console.log('Platform:', process.platform)
+    
     // macOS: exe 在 xxx.app/Contents/MacOS/，需要回到 .app 同级目录
     // Windows: exe 在安装目录，直接取 dirname
     let appDir
     if (process.platform === 'darwin') {
-      // macOS: xxx.app/Contents/MacOS/xxx -> xxx.app 同级
-      appDir = join(exePath, '..', '..', '..', '..')
+      // macOS: xxx.app/Contents/MacOS/xxx -> xxx.app/Contents -> xxx.app -> xxx.app 父目录
+      appDir = join(exePath, '..', '..', '..')
     } else {
       // Windows/Linux: 直接取 exe 所在目录
       appDir = join(exePath, '..')
     }
     musicsPath = join(appDir, 'musics')
+    console.log('Production mode - appDir:', appDir)
   }
 
   console.log('Scanning music folder:', musicsPath)
+
+  // 检查 musics 文件夹是否存在
+  if (!fs.existsSync(musicsPath)) {
+    console.warn('Musics folder does not exist:', musicsPath)
+    console.warn('Please create a "musics" folder next to the application')
+    return songs
+  }
 
   try {
     // 读取 musics 文件夹下的所有子文件夹

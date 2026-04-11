@@ -23,6 +23,9 @@ const globalStoreInstance = useGlobalStore()
 onBeforeMount(async () => {
   playerStoreInstance.lyricIndex = 0
 
+  console.log('App mounting, checking window.api:', !!window.api)
+  console.log('window.api.getSongs:', !!window.api?.getSongs)
+
   // 通过 IPC 从主进程获取歌曲列表
   let songs = []
   if (window.api?.getSongs) {
