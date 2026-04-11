@@ -139,21 +139,28 @@ export const usePlayerStore = defineStore('player', {
       console.log('playSong called, nowPlaySong:', this.nowPlaySong)
 
       if (this.nowPlaySong) {
-        // 处理相对路径为完整 URL，对路径中的特殊字符进行编码
+        // 处理音频 URL
         console.log('Original songUrl:', this.nowPlaySong.songUrl)
         console.log('Original coverUrl:', this.nowPlaySong.coverUrl)
 
-        const encodePath = (path) => {
-          // 将路径按 / 分割，对每一部分进行编码，再重新组合
-          return path.split('/').map(part => encodeURIComponent(part)).join('/')
-        }
+        let songUrl = this.nowPlaySong.songUrl
+        let coverUrl = this.nowPlaySong.coverUrl
 
-        const songUrl = this.nowPlaySong.songUrl.startsWith('http')
-          ? this.nowPlaySong.songUrl
-          : `${location.origin}/src/renderer/src/assets/${encodePath(this.nowPlaySong.songUrl)}`
-        const coverUrl = this.nowPlaySong.coverUrl.startsWith('http')
-          ? this.nowPlaySong.coverUrl
-          : `${location.origin}/src/renderer/src/assets/${encodePath(this.nowPlaySong.coverUrl)}`
+        // 如果是 file:// 协议或 http(s)://，直接使用
+        // 否则（旧格式相对路径），拼接成完整 URL
+        if (!songUrl.startsWith('file://') && !songUrl.startsWith('http')) {
+          const encodePath = (path) => {
+            return path.split('/').map(part => encodeURIComponent(part)).join('/')
+          }
+          songUrl = `${location.origin}/src/renderer/src/assets/${encodePath(songUrl)}`
+        }
+        
+        if (!coverUrl.startsWith('file://') && !coverUrl.startsWith('http')) {
+          const encodePath = (path) => {
+            return path.split('/').map(part => encodeURIComponent(part)).join('/')
+          }
+          coverUrl = `${location.origin}/src/renderer/src/assets/${encodePath(coverUrl)}`
+        }
 
         console.log('Resolved songUrl:', songUrl)
         console.log('Resolved coverUrl:', coverUrl)
