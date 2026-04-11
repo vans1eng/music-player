@@ -3,11 +3,7 @@
     <div class="playlist-grid">
       <div class="grid-container">
         <!-- 新建歌单卡片 -->
-        <div
-          key="create-new"
-          class="playlist-card create-card"
-          @click="showCreateDialog = true"
-        >
+        <div key="create-new" class="playlist-card create-card" @click="showCreateDialog = true">
           <div class="create-icon">+</div>
           <div class="create-text">新建歌单</div>
         </div>
@@ -124,10 +120,14 @@ function openPlaylist(playlistId) {
   flex: 1;
   overflow-y: auto;
   padding: 20px 50px;
+  margin-top: 20px;
+}
+
+.playlist-page::-webkit-scrollbar {
+  width: 0;
 }
 
 .playlist-grid {
-  margin-top: 20px;
   width: 100%;
 }
 

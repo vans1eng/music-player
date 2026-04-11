@@ -6,6 +6,10 @@ import CategoryPage from '../pages/Home/pages/CategoryPage.vue'
 
 const routes = [
   {
+    path: '/',
+    redirect: '/home/all'
+  },
+  {
     path: '/home/all',
     name: 'AllSongs',
     component: AllSongPage

@@ -222,40 +222,19 @@ const albumCategories = computed(() => {
 
 // 打开分类详情
 function openCategory(type, name) {
-  let categorySongs = []
-
-  if (type === 'language') {
-    const category = languageCategories.value.find((c) => c.name === name)
-    categorySongs = category?.songs || []
-  } else if (type === 'artist') {
-    const category = artistCategories.value.find((c) => c.name === name)
-    categorySongs = category?.songs || []
-  } else if (type === 'album') {
-    const category = albumCategories.value.find((c) => c.name === name)
-    categorySongs = category?.songs || []
-  }
-
-  if (categorySongs.length === 0) return
-
-  // 设置播放列表为该分类的所有歌曲
-  playerStoreInstance.playList = categorySongs.map((s) => s.folderName)
-  playerStoreInstance.playIndex = 0
-
   // 创建一个临时歌单名称
   const playlistName = `${name} (${type === 'language' ? '语言' : type === 'artist' ? '歌手' : '专辑'})`
 
-  // 将当前分类歌曲作为临时歌单存储
-  const tempPlaylist = {
-    id: `category-${type}-${name}`,
-    name: playlistName,
-    songs: categorySongs.map((s) => s.folderName)
-  }
-
-  // 存储到全局状态（临时歌单）
-  globalStoreInstance.currentPlaylistId = tempPlaylist.id
-
-  // 播放第一首歌
-  playerStoreInstance.playSong()
+  // 跳转到 playlist detail 页面，通过 query 参数传递分类信息
+  router.push({
+    path: `/home/playlist/category-${type}-${encodeURIComponent(name)}`,
+    query: {
+      type: 'category',
+      categoryType: type,
+      categoryName: name,
+      name: playlistName
+    }
+  })
 }
 </script>
 

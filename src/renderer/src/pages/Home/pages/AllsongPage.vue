@@ -361,9 +361,15 @@ function showAddSongList(e) {
 }
 
 function playSong(song, index) {
-  // 设置播放列表为排序后的歌曲列表
+  // 设置播放列表为排序后的歌单歌曲
   playerStoreInstance.playList = sortedSongs.value.map((s) => s.folderName)
-  if (playerStoreInstance.playIndex != index) {
+
+  // 检测当前播放的歌曲名和作者名是否与双击的歌曲相同
+  const currentSong = playerStoreInstance.nowPlaySong
+  const isSameSong =
+    currentSong && currentSong.name === song.name && currentSong.artist === song.artist
+
+  if (!isSameSong) {
     // 设置当前播放索引
     playerStoreInstance.playIndex = index
     // 播放歌曲

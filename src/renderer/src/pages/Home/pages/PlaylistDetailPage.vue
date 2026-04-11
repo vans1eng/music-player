@@ -18,8 +18,8 @@
       </div>
       <h2 class="playlist-title">{{ playlist?.name || '歌单' }}</h2>
       <div class="playlist-actions">
-        <button class="action-btn add-btn" @click="showAddDialog = true">添加歌曲</button>
-        <button class="action-btn delete-btn" @click="deletePlaylist">删除歌单</button>
+        <button v-if="!isCategoryMode" class="action-btn add-btn" @click="showAddDialog = true">添加歌曲</button>
+        <button v-if="!isCategoryMode" class="action-btn delete-btn" @click="deletePlaylist">删除歌单</button>
       </div>
     </div>
 
@@ -205,7 +205,7 @@
               </g></svg
           ></span>
         </div>
-        <div class="header-cell" style="width: 75px">操作</div>
+        <div v-if="!isCategoryMode" class="header-cell" style="width: 75px">操作</div>
       </div>
 
       <div class="table-body">
@@ -226,7 +226,7 @@
             </div>
             <div class="cell" style="flex: 3">{{ song.album }}</div>
             <div class="cell" style="width: 120px">{{ formatTime(song.duration) }}</div>
-            <div class="cell" style="width: 75px">
+            <div v-if="!isCategoryMode" class="cell" style="width: 75px">
               <button class="remove-btn" @click.stop="removeSong(song.folderName)">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -305,7 +305,7 @@
             </svg>
           </div>
           <div class="empty-text">暂无歌曲</div>
-          <button class="add-song-btn" @click="showAddDialog = true">添加歌曲</button>
+          <button v-if="!isCategoryMode" class="add-song-btn" @click="showAddDialog = true">添加歌曲</button>
         </div>
       </div>
     </div>
@@ -381,7 +381,24 @@ const globalStoreInstance = useGlobalStore()
 const playerStoreInstance = usePlayerStore()
 
 const playlistId = computed(() => route.params.id)
+
+// 是否是分类模式（从分类页面进入）
+const isCategoryMode = computed(() => route.query.type === 'category')
+
+// 分类信息
+const categoryType = computed(() => route.query.categoryType)
+const categoryName = computed(() => route.query.categoryName)
+
 const playlist = computed(() => {
+  // 如果是分类模式，构造一个临时歌单对象
+  if (isCategoryMode.value) {
+    return {
+      id: playlistId.value,
+      name: route.query.name || '歌单',
+      songs: [] // 会在 loadPlaylistSongs 中填充
+    }
+  }
+  // 普通歌单模式
   return globalStoreInstance.customPlaylists.find((p) => p.id === playlistId.value)
 })
 
@@ -463,7 +480,29 @@ function toggleDurationSort() {
 function loadPlaylistSongs() {
   if (!playlist.value) return
 
-  // 根据 folderName 查找完整的歌曲信息
+  // 分类模式：从全局歌曲中筛选
+  if (isCategoryMode.value) {
+    const type = categoryType.value
+    const name = categoryName.value
+
+    let filteredSongs = []
+
+    if (type === 'language') {
+      filteredSongs = globalStoreInstance.songs.filter((s) => (s.language || '其他') === name)
+    } else if (type === 'artist') {
+      filteredSongs = globalStoreInstance.songs.filter((s) => {
+        const artists = s.artists || [s.artist || 'Unknown']
+        return artists.includes(name)
+      })
+    } else if (type === 'album') {
+      filteredSongs = globalStoreInstance.songs.filter((s) => (s.album || '未知专辑') === name)
+    }
+
+    playlistSongs.value = filteredSongs
+    return
+  }
+
+  // 普通歌单模式：根据 folderName 查找完整的歌曲信息
   const songs = playlist.value.songs
     .map((folderName) => {
       return globalStoreInstance.songs.find((s) => s.folderName === folderName)
@@ -488,16 +527,26 @@ function formatTime(duration) {
 }
 
 function goBack() {
-  router.push('/home/playlist')
+  if (isCategoryMode.value) {
+    router.push('/home/category')
+  } else {
+    router.push('/home/playlist')
+  }
 }
 
 function deletePlaylist() {
+  // 分类模式下不能删除
+  if (isCategoryMode.value) return
+
   if (!confirm('确定要删除这个歌单吗？')) return
   globalStoreInstance.deletePlaylist(playlistId.value)
   router.push('/home/playlist')
 }
 
 function removeSong(folderName) {
+  // 分类模式下不能删除歌曲
+  if (isCategoryMode.value) return
+
   globalStoreInstance.removeSongFromPlaylist(playlistId.value, folderName)
   loadPlaylistSongs()
 }
@@ -537,7 +586,14 @@ function addSelectedSongs() {
 function playSong(song, index) {
   // 设置播放列表为排序后的歌单歌曲
   playerStoreInstance.playList = sortedPlaylistSongs.value.map((s) => s.folderName)
-  if (playerStoreInstance.playIndex != index) {
+
+  // 检测当前播放的歌曲名和作者名是否与双击的歌曲相同
+  const currentSong = playerStoreInstance.nowPlaySong
+  const isSameSong = currentSong &&
+    currentSong.name === song.name &&
+    currentSong.artist === song.artist
+
+  if (!isSameSong) {
     // 设置当前播放索引
     playerStoreInstance.playIndex = index
     // 播放歌曲
