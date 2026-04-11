@@ -1,12 +1,11 @@
 <template>
   <div class="playlist-page">
     <div class="playlist-grid">
-      <TransitionGroup name="zoom-list" tag="div" class="grid-container">
+      <div class="grid-container">
         <!-- 新建歌单卡片 -->
         <div
           key="create-new"
           class="playlist-card create-card"
-          :style="{ '--delay': '0s' }"
           @click="showCreateDialog = true"
         >
           <div class="create-icon">+</div>
@@ -18,7 +17,6 @@
           v-for="(playlist, index) in playlists"
           :key="playlist.id"
           class="playlist-card"
-          :style="{ '--delay': (index + 1) * 0.05 + 's' }"
           @click="openPlaylist(playlist.id)"
         >
           <div class="playlist-cover">
@@ -45,7 +43,7 @@
           <div class="playlist-name">{{ playlist.name }}</div>
           <div class="playlist-count">{{ playlist.songs?.length || 0 }} 首歌曲</div>
         </div>
-      </TransitionGroup>
+      </div>
     </div>
 
     <!-- 新建歌单对话框 -->
@@ -83,20 +81,16 @@ const showCreateDialog = ref(false)
 const newPlaylistName = ref('')
 
 onMounted(() => {
-  // 先清空再填充，触发 TransitionGroup 动画
-  playlists.value = []
-  setTimeout(() => {
-    // 为每个歌单获取封面（使用第一首歌的封面）
-    const list = globalStoreInstance.customPlaylists.map((playlist) => {
-      const firstSongFolder = playlist.songs?.[0]
-      const firstSong = globalStoreInstance.songs.find((s) => s.folderName === firstSongFolder)
-      return {
-        ...playlist,
-        cover: firstSong?.coverUrl || ''
-      }
-    })
-    playlists.value = list
-  }, 50)
+  // 直接加载歌单数据
+  const list = globalStoreInstance.customPlaylists.map((playlist) => {
+    const firstSongFolder = playlist.songs?.[0]
+    const firstSong = globalStoreInstance.songs.find((s) => s.folderName === firstSongFolder)
+    return {
+      ...playlist,
+      cover: firstSong?.coverUrl || ''
+    }
+  })
+  playlists.value = list
 })
 
 function createPlaylist() {
@@ -305,22 +299,5 @@ function openPlaylist(playlistId) {
 .btn-cancel:hover,
 .btn-confirm:hover:not(:disabled) {
   opacity: 0.8;
-}
-
-/* 缩放进入动画 */
-.zoom-list-enter-active {
-  animation: zoomIn 0.4s ease forwards;
-  animation-delay: var(--delay);
-}
-
-@keyframes zoomIn {
-  from {
-    opacity: 0;
-    transform: scale(0.8);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
 }
 </style>

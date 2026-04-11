@@ -184,12 +184,11 @@
 
     <!-- 表格内容 - 可滚动 -->
     <div class="table-body">
-      <TransitionGroup name="zoom-list" tag="div" class="table-content">
+      <div class="table-content">
         <div
           v-for="(song, index) in sortedSongs"
           :key="song.id"
           class="table-row"
-          :style="{ '--delay': index * 0.03 + 's' }"
           @dblclick="playSong(song, index)"
         >
           <div class="cell" style="flex: 8">
@@ -251,7 +250,7 @@
           <div class="cell" style="flex: 3">{{ song.album }}</div>
           <div class="cell" style="width: 75px">{{ formatTime(song.duration) }}</div>
         </div>
-      </TransitionGroup>
+      </div>
     </div>
     <div
       class="addSongList"
@@ -289,11 +288,8 @@ const sortState = ref({
 })
 
 onMounted(() => {
-  // 先清空再填充，触发 TransitionGroup 动画
-  allSongs.value = []
-  setTimeout(() => {
-    allSongs.value = [...globalStoreInstance.songs]
-  }, 50)
+  // 直接加载所有歌曲数据
+  allSongs.value = [...globalStoreInstance.songs]
 })
 
 // 排序后的歌曲列表
@@ -496,23 +492,6 @@ function formatTime(duration) {
 /* 隐藏滚动条 */
 .table-body::-webkit-scrollbar {
   width: 0;
-}
-
-/* 缩放进入动画 */
-.zoom-list-enter-active {
-  animation: zoomIn 0.4s ease forwards;
-  animation-delay: var(--delay);
-}
-
-@keyframes zoomIn {
-  from {
-    opacity: 0;
-    transform: scale(0.8);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
 }
 
 .addSongList {
