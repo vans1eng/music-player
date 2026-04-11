@@ -29,15 +29,19 @@
         <div class="header-cell sortable" style="flex: 8" @click="toggleNameArtistSort">
           歌名/作者
           <span v-if="sortState.nameArtist === 1" class="sort-indicator">↑歌名</span>
-          <span v-else-if="sortState.nameArtist === 2" class="sort-indicator">↑作者</span>
+          <span v-else-if="sortState.nameArtist === 2" class="sort-indicator">↓歌名</span>
+          <span v-else-if="sortState.nameArtist === 3" class="sort-indicator">↑作者</span>
+          <span v-else-if="sortState.nameArtist === 4" class="sort-indicator">↓作者</span>
         </div>
         <div class="header-cell sortable" style="flex: 3" @click="toggleAlbumSort">
           专辑
           <span v-if="sortState.album === 1" class="sort-indicator">↑</span>
+          <span v-else-if="sortState.album === 2" class="sort-indicator">↓</span>
         </div>
         <div class="header-cell sortable" style="width: 120px" @click="toggleDurationSort">
           长度
           <span v-if="sortState.duration === 1" class="sort-indicator">↑</span>
+          <span v-else-if="sortState.duration === 2" class="sort-indicator">↓</span>
         </div>
         <div class="header-cell" style="width: 75px">操作</div>
       </div>
@@ -225,10 +229,13 @@ const searchQuery = ref('')
 const selectedSongs = ref([])
 
 // 排序状态
+// nameArtist: 0(无) -> 1(歌名升) -> 2(歌名降) -> 3(作者升) -> 4(作者降) -> 0
+// album: 0(无) -> 1(升) -> 2(降) -> 0
+// duration: 0(无) -> 1(升) -> 2(降) -> 0
 const sortState = ref({
-  nameArtist: 0, // 0: 无, 1: 按歌名, 2: 按作者
-  album: 0, // 0: 无, 1: 按专辑
-  duration: 0 // 0: 无, 1: 按时长
+  nameArtist: 0,
+  album: 0,
+  duration: 0
 })
 
 onMounted(() => {
@@ -239,45 +246,53 @@ onMounted(() => {
 const sortedPlaylistSongs = computed(() => {
   let songs = [...playlistSongs.value]
 
-  // 歌名/作者排序
+  // 歌名/作者排序: 1(歌名升) 2(歌名降) 3(作者升) 4(作者降)
   if (sortState.value.nameArtist === 1) {
     songs.sort((a, b) => a.name.localeCompare(b.name, 'zh-CN'))
   } else if (sortState.value.nameArtist === 2) {
+    songs.sort((a, b) => b.name.localeCompare(a.name, 'zh-CN'))
+  } else if (sortState.value.nameArtist === 3) {
     songs.sort((a, b) => a.artist.localeCompare(b.artist, 'zh-CN'))
+  } else if (sortState.value.nameArtist === 4) {
+    songs.sort((a, b) => b.artist.localeCompare(a.artist, 'zh-CN'))
   }
 
-  // 专辑排序
+  // 专辑排序: 1(升) 2(降)
   if (sortState.value.album === 1) {
     songs.sort((a, b) => a.album.localeCompare(b.album, 'zh-CN'))
+  } else if (sortState.value.album === 2) {
+    songs.sort((a, b) => b.album.localeCompare(a.album, 'zh-CN'))
   }
 
-  // 时长排序
+  // 时长排序: 1(升) 2(降)
   if (sortState.value.duration === 1) {
     songs.sort((a, b) => a.duration - b.duration)
+  } else if (sortState.value.duration === 2) {
+    songs.sort((a, b) => b.duration - a.duration)
   }
 
   return songs
 })
 
-// 切换歌名/作者排序
+// 切换歌名/作者排序: 0 -> 1 -> 2 -> 3 -> 4 -> 0
 function toggleNameArtistSort() {
-  sortState.value.nameArtist = (sortState.value.nameArtist + 1) % 3
+  sortState.value.nameArtist = (sortState.value.nameArtist + 1) % 5
   // 重置其他排序
   sortState.value.album = 0
   sortState.value.duration = 0
 }
 
-// 切换专辑排序
+// 切换专辑排序: 0 -> 1 -> 2 -> 0
 function toggleAlbumSort() {
-  sortState.value.album = sortState.value.album === 0 ? 1 : 0
+  sortState.value.album = (sortState.value.album + 1) % 3
   // 重置其他排序
   sortState.value.nameArtist = 0
   sortState.value.duration = 0
 }
 
-// 切换时长排序
+// 切换时长排序: 0 -> 1 -> 2 -> 0
 function toggleDurationSort() {
-  sortState.value.duration = sortState.value.duration === 0 ? 1 : 0
+  sortState.value.duration = (sortState.value.duration + 1) % 3
   // 重置其他排序
   sortState.value.nameArtist = 0
   sortState.value.album = 0
