@@ -26,20 +26,30 @@
     <!-- 歌曲列表 -->
     <div class="songs-container">
       <div class="table-header">
-        <div class="header-cell" style="flex: 8">歌名/作者</div>
-        <div class="header-cell" style="flex: 3">专辑</div>
-        <div class="header-cell" style="width: 120px">长度</div>
+        <div class="header-cell sortable" style="flex: 8" @click="toggleNameArtistSort">
+          歌名/作者
+          <span v-if="sortState.nameArtist === 1" class="sort-indicator">↑歌名</span>
+          <span v-else-if="sortState.nameArtist === 2" class="sort-indicator">↑作者</span>
+        </div>
+        <div class="header-cell sortable" style="flex: 3" @click="toggleAlbumSort">
+          专辑
+          <span v-if="sortState.album === 1" class="sort-indicator">↑</span>
+        </div>
+        <div class="header-cell sortable" style="width: 120px" @click="toggleDurationSort">
+          长度
+          <span v-if="sortState.duration === 1" class="sort-indicator">↑</span>
+        </div>
         <div class="header-cell" style="width: 75px">操作</div>
       </div>
 
       <div class="table-body">
         <TransitionGroup name="zoom-list" tag="div" class="table-content">
           <div
-            v-for="(song, index) in playlistSongs"
+            v-for="(song, index) in sortedPlaylistSongs"
             :key="song.id"
             class="table-row"
             :style="{ '--delay': index * 0.03 + 's' }"
-            @click="playSong(song, index)"
+            @dblclick="playSong(song, index)"
           >
             <div class="cell" style="flex: 8">
               <div class="songCover" :style="{ backgroundImage: `url(${song.coverUrl})` }"></div>
@@ -162,7 +172,16 @@
               <div class="song-name">{{ song.name }}</div>
               <div class="song-artist">{{ song.artist }}</div>
             </div>
-            <div class="check-mark" v-if="selectedSongs.includes(song.folderName)"><div style="width: 10px;height: 10px;border-radius: 10px;background-color: rgb(10, 107, 1);"></div></div>
+            <div class="check-mark" v-if="selectedSongs.includes(song.folderName)">
+              <div
+                style="
+                  width: 10px;
+                  height: 10px;
+                  border-radius: 10px;
+                  background-color: rgb(10, 107, 1);
+                "
+              ></div>
+            </div>
           </div>
         </div>
 
@@ -205,9 +224,64 @@ const showAddDialog = ref(false)
 const searchQuery = ref('')
 const selectedSongs = ref([])
 
+// 排序状态
+const sortState = ref({
+  nameArtist: 0, // 0: 无, 1: 按歌名, 2: 按作者
+  album: 0, // 0: 无, 1: 按专辑
+  duration: 0 // 0: 无, 1: 按时长
+})
+
 onMounted(() => {
   loadPlaylistSongs()
 })
+
+// 排序后的歌曲列表
+const sortedPlaylistSongs = computed(() => {
+  let songs = [...playlistSongs.value]
+
+  // 歌名/作者排序
+  if (sortState.value.nameArtist === 1) {
+    songs.sort((a, b) => a.name.localeCompare(b.name, 'zh-CN'))
+  } else if (sortState.value.nameArtist === 2) {
+    songs.sort((a, b) => a.artist.localeCompare(b.artist, 'zh-CN'))
+  }
+
+  // 专辑排序
+  if (sortState.value.album === 1) {
+    songs.sort((a, b) => a.album.localeCompare(b.album, 'zh-CN'))
+  }
+
+  // 时长排序
+  if (sortState.value.duration === 1) {
+    songs.sort((a, b) => a.duration - b.duration)
+  }
+
+  return songs
+})
+
+// 切换歌名/作者排序
+function toggleNameArtistSort() {
+  sortState.value.nameArtist = (sortState.value.nameArtist + 1) % 3
+  // 重置其他排序
+  sortState.value.album = 0
+  sortState.value.duration = 0
+}
+
+// 切换专辑排序
+function toggleAlbumSort() {
+  sortState.value.album = sortState.value.album === 0 ? 1 : 0
+  // 重置其他排序
+  sortState.value.nameArtist = 0
+  sortState.value.duration = 0
+}
+
+// 切换时长排序
+function toggleDurationSort() {
+  sortState.value.duration = sortState.value.duration === 0 ? 1 : 0
+  // 重置其他排序
+  sortState.value.nameArtist = 0
+  sortState.value.album = 0
+}
 
 function loadPlaylistSongs() {
   if (!playlist.value) return
@@ -286,10 +360,12 @@ function addSelectedSongs() {
 function playSong(song, index) {
   // 设置播放列表为当前歌单的歌曲
   playerStoreInstance.playList = playlistSongs.value.map((s) => s.folderName)
-  // 设置当前播放索引
-  playerStoreInstance.playIndex = index
-  // 播放歌曲
-  playerStoreInstance.playSong()
+  if (playerStoreInstance.playIndex != index) {
+    // 设置当前播放索引
+    playerStoreInstance.playIndex = index
+    // 播放歌曲
+    playerStoreInstance.playSong()
+  }
 }
 </script>
 
@@ -380,6 +456,24 @@ function playSong(song, index) {
 .header-cell {
   padding-left: 15px;
   text-align: left;
+}
+
+.header-cell.sortable {
+  cursor: pointer;
+  user-select: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.header-cell.sortable:hover {
+  color: white;
+}
+
+.sort-indicator {
+  font-size: 11px;
+  color: #7fffb0;
+  font-weight: normal;
 }
 
 .table-body {

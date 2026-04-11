@@ -2,21 +2,31 @@
   <div class="allsong-page">
     <!-- 表头 - 固定在顶部 -->
     <div class="table-header">
-      <div class="header-cell" style="flex: 8">歌名/作者</div>
+      <div class="header-cell sortable" style="flex: 8" @click="toggleNameArtistSort">
+        歌名/作者
+        <span v-if="sortState.nameArtist === 1" class="sort-indicator">↑歌名</span>
+        <span v-else-if="sortState.nameArtist === 2" class="sort-indicator">↑作者</span>
+      </div>
       <div class="header-cell" style="flex: 0.5"></div>
-      <div class="header-cell" style="flex: 3">专辑</div>
-      <div class="header-cell" style="width: 75px">长度</div>
+      <div class="header-cell sortable" style="flex: 3" @click="toggleAlbumSort">
+        专辑
+        <span v-if="sortState.album === 1" class="sort-indicator">↑</span>
+      </div>
+      <div class="header-cell sortable" style="width: 75px" @click="toggleDurationSort">
+        长度
+        <span v-if="sortState.duration === 1" class="sort-indicator">↑</span>
+      </div>
     </div>
 
     <!-- 表格内容 - 可滚动 -->
     <div class="table-body">
       <TransitionGroup name="zoom-list" tag="div" class="table-content">
         <div
-          v-for="(song, index) in allSongs"
+          v-for="(song, index) in sortedSongs"
           :key="song.id"
           class="table-row"
           :style="{ '--delay': index * 0.03 + 's' }"
-          @click="playSong(song, index)"
+          @dblclick="playSong(song, index)"
         >
           <div class="cell" style="flex: 8">
             <div class="songCover" :style="{ backgroundImage: `url(${song.coverUrl})` }"></div>
@@ -93,7 +103,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import { useGlobalStore } from '../../../stores/global'
 import { usePlayerStore } from '../../../stores/player'
 
@@ -104,6 +114,13 @@ const allSongs = ref([])
 const addSongListX = ref(0)
 const addSongListY = ref(0)
 
+// 排序状态
+const sortState = ref({
+  nameArtist: 0, // 0: 无, 1: 按歌名, 2: 按作者
+  album: 0, // 0: 无, 1: 按专辑
+  duration: 0 // 0: 无, 1: 按时长
+})
+
 onMounted(() => {
   // 先清空再填充，触发 TransitionGroup 动画
   allSongs.value = []
@@ -111,6 +128,54 @@ onMounted(() => {
     allSongs.value = [...globalStoreInstance.songs]
   }, 50)
 })
+
+// 排序后的歌曲列表
+const sortedSongs = computed(() => {
+  let songs = [...allSongs.value]
+
+  // 歌名/作者排序
+  if (sortState.value.nameArtist === 1) {
+    songs.sort((a, b) => a.name.localeCompare(b.name, 'zh-CN'))
+  } else if (sortState.value.nameArtist === 2) {
+    songs.sort((a, b) => a.artist.localeCompare(b.artist, 'zh-CN'))
+  }
+
+  // 专辑排序
+  if (sortState.value.album === 1) {
+    songs.sort((a, b) => a.album.localeCompare(b.album, 'zh-CN'))
+  }
+
+  // 时长排序
+  if (sortState.value.duration === 1) {
+    songs.sort((a, b) => a.duration - b.duration)
+  }
+
+  return songs
+})
+
+// 切换歌名/作者排序
+function toggleNameArtistSort() {
+  sortState.value.nameArtist = (sortState.value.nameArtist + 1) % 3
+  // 重置其他排序
+  sortState.value.album = 0
+  sortState.value.duration = 0
+}
+
+// 切换专辑排序
+function toggleAlbumSort() {
+  sortState.value.album = sortState.value.album === 0 ? 1 : 0
+  // 重置其他排序
+  sortState.value.nameArtist = 0
+  sortState.value.duration = 0
+}
+
+// 切换时长排序
+function toggleDurationSort() {
+  sortState.value.duration = sortState.value.duration === 0 ? 1 : 0
+  // 重置其他排序
+  sortState.value.nameArtist = 0
+  sortState.value.album = 0
+}
 
 function showAddSongList(e) {
   globalStoreInstance.addSongListBoxShow = true
@@ -123,10 +188,12 @@ function showAddSongList(e) {
 function playSong(song, index) {
   // 设置播放列表为全部歌曲
   playerStoreInstance.playList = globalStoreInstance.songs.map((s) => s.folderName)
-  // 设置当前播放索引
-  playerStoreInstance.playIndex = index
-  // 播放歌曲
-  playerStoreInstance.playSong()
+  if (playerStoreInstance.playIndex != index) {
+    // 设置当前播放索引
+    playerStoreInstance.playIndex = index
+    // 播放歌曲
+    playerStoreInstance.playSong()
+  }
 }
 function formatTime(duration) {
   let min = Math.floor(duration / 60)
@@ -167,6 +234,24 @@ function formatTime(duration) {
   text-align: left;
 }
 
+.header-cell.sortable {
+  cursor: pointer;
+  user-select: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.header-cell.sortable:hover {
+  color: white;
+}
+
+.sort-indicator {
+  font-size: 11px;
+  color: #7fffb0;
+  font-weight: normal;
+}
+
 /* 表格内容 - 可滚动 */
 .table-body {
   flex: 1;
@@ -191,7 +276,6 @@ function formatTime(duration) {
 
 .table-row:hover {
   background-color: rgba(255, 255, 255, 0.2);
-  cursor: pointer;
 }
 
 .table-row:hover .addBtn {

@@ -6,7 +6,7 @@
       transform: `translateY(${globalStoreInstance.playDetailPageShow ? 0 : '200vh'})`
     }"
   >
-    <div class="hide-line" @click="hidePlayDetailPage()">
+    <div class="hide-line" @click.stop @click="hidePlayDetailPage()">
       <svg
         xmlns="http://www.w3.org/2000/svg"
         width="32"

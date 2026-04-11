@@ -61,7 +61,7 @@ const playList = computed(() => {
   padding-left: 20px;
   padding-right: 10px;
   padding-bottom: 80px;
-  z-index: 1;
+  z-index: 25;
 }
 
 .playList-box::after {
